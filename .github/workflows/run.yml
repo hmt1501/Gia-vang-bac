@@ -1,0 +1,39 @@
+# Cào giá 30 phút/lần từ 08:00 đến 18:00 giờ Việt Nam (UTC+7).
+# Chạy tay: gh workflow run run -f command=setup   (hoặc run / dry-run)
+name: run
+
+on:
+  schedule:
+    - cron: "*/30 1-10 * * *"  # 08:00–17:30 VN
+    - cron: "0 11 * * *"       # 18:00 VN
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "run | setup | dry-run"
+        default: run
+        type: choice
+        options: [run, setup, dry-run]
+
+concurrency:
+  group: giavang
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m giavang ${{ inputs.command || 'run' }}
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}

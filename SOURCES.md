@@ -1,6 +1,8 @@
 # Khảo sát nguồn giá
 
-Khảo sát ngày 30/11/2026 từ máy local (IP Việt Nam) bằng `curl` và `scripts/test_sources.py`. Tool chạy bằng **Python trên GitHub Actions** (IP Azure ở Mỹ) — cột "GitHub Actions" điền sau khi chạy workflow `test-sources`.
+Khảo sát ngày 30/11/2026 từ máy local (IP Việt Nam) bằng `curl` và `scripts/test_sources.py`. Tool chạy bằng **Python trên GitHub Actions** (IP Azure ở Mỹ) — cột "GitHub Actions" là kết quả workflow `test-sources` chạy ngày 30/11/2026 10:14 UTC (run 46397913498).
+
+SJC (sau Cloudflare) và BTMC chặn request từ IP datacenter nước ngoài. Không dùng proxy để lách. Giá vàng miếng SJC vẫn có qua PNJ, DOJI, Phú Quý.
 
 Mẫu response đầy đủ nằm trong [fixtures/](fixtures/). Quy đổi: 1 lượng = 10 chỉ = 37,5 g; 1 kg = 26,6667 lượng; 1 oz troy = 31,1034768 g.
 
@@ -8,15 +10,15 @@ Mẫu response đầy đủ nằm trong [fixtures/](fixtures/). Quy đổi: 1 l�
 
 | Nguồn | Kim loại | URL | Kiểu | Local | GitHub Actions |
 |---|---|---|---|---|---|
-| SJC | vàng | `https://sjc.com.vn/GoldPrice/Services/PriceService.ashx` (GET) | JSON | ✅ | ⏳ |
-| PNJ | vàng | `https://edge-api.pnj.io/ecom-frontend/v1/get-gold-price?zone=00` | JSON | ✅ | ⏳ |
-| Bảo Tín Minh Châu | vàng + bạc | `https://btmc.vn/` | HTML | ✅ | ⏳ |
-| Phú Quý | vàng | `https://phuquygroup.vn/` | HTML | ✅ | ⏳ |
-| Phú Quý | bạc | `https://giabac.phuquygroup.vn/PhuQuyPrice/SilverPricePartial` | HTML partial | ✅ | ⏳ |
-| Ancarat | bạc | `https://giabac.ancarat.com/` | HTML | ✅ | ⏳ |
-| Thế giới XAU/XAG | — | `https://api.gold-api.com/price/XAU`, `.../XAG` | JSON | ✅ | ⏳ |
-| USD/VND | — | `https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx` | XML | ✅ | ⏳ |
-| DOJI | vàng + bạc | `https://banggia.doji.vn/gold-price` | SPA → **Playwright** đọc DOM | ✅ | ⏳ |
+| SJC | vàng | `https://sjc.com.vn/GoldPrice/Services/PriceService.ashx` (GET) | JSON | ✅ | ❌ 403 (Cloudflare chặn IP datacenter) |
+| PNJ | vàng | `https://edge-api.pnj.io/ecom-frontend/v1/get-gold-price?zone=00` | JSON | ✅ | ✅ |
+| Bảo Tín Minh Châu | vàng + bạc | `https://btmc.vn/` | HTML | ✅ | ❌ ConnectTimeout (chặn IP nước ngoài) |
+| Phú Quý | vàng | `https://phuquygroup.vn/` | HTML | ✅ | ✅ |
+| Phú Quý | bạc | `https://giabac.phuquygroup.vn/PhuQuyPrice/SilverPricePartial` | HTML partial | ✅ | ✅ |
+| Ancarat | bạc | `https://giabac.ancarat.com/` | HTML | ✅ | ✅ |
+| Thế giới XAU/XAG | — | `https://api.gold-api.com/price/XAU`, `.../XAG` | JSON | ✅ | ✅ |
+| USD/VND | — | `https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx` | XML | ✅ | ✅ |
+| DOJI | vàng + bạc | `https://banggia.doji.vn/gold-price` | SPA → **Playwright** đọc DOM | ✅ | ✅ (13,5 s) |
 | SBJ (Sacombank-SBJ) | bạc | `https://sacombank-sbj.com/blogs/bang-gia-bac` | ảnh PNG | ❌ không hỗ trợ | ❌ |
 
 Header: không cần cookie/token. Mọi request HTTP dùng User-Agent tự giới thiệu `gia-vang-bac/0.1 (personal price tracker; low frequency)` — không giả trình duyệt; tất cả nguồn trả 200 với UA này. Vietcombank ghi chú trong XML: "Only one request every 5 minutes" → nhịp 30 phút là phù hợp.

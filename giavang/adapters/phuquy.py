@@ -1,0 +1,65 @@
+"""Phú Quý — vàng (HTML trang chủ, VNĐ/chỉ) và bạc (HTML partial, có cột đơn vị)."""
+import json
+import re
+
+from ..core import http_get, record, vn_datetime
+from ..html import table_rows
+from ..units import LUONG_PER_KG, parse_vn_number
+
+SOURCE = "PHUQUY"
+GOLD_URL = "https://phuquygroup.vn/"
+SILVER_URL = "https://giabac.phuquygroup.vn/PhuQuyPrice/SilverPricePartial"
+SILVER_TIME_URL = "https://giabac.phuquygroup.vn/PhuQuyPrice/GetDateTimeUpdate"
+
+
+def fetch():
+    return {"gold": http_get(GOLD_URL), "silver": http_get(SILVER_URL),
+            "silver_time": http_get(SILVER_TIME_URL)}
+
+
+def parse_gold(page, fetched_at=None):
+    if "VNĐ/Chỉ" not in page:
+        raise ValueError("Phú Quý vàng: không thấy đơn vị 'VNĐ/Chỉ', trang đã đổi định dạng")
+    m = re.search(r"cập nhật lần cuối lúc (\d{1,2}:\d{2}) (\d{1,2}/\d{1,2}/\d{4})", page)
+    updated = vn_datetime(m.group(2), m.group(1)) if m else ""
+    out = []
+    for cells in table_rows(page):
+        if len(cells) != 3 or "bạc" in cells[0].lower():  # bạc lấy ở trang riêng, có cột đơn vị
+            continue
+        buy, sell = parse_vn_number(cells[1]), parse_vn_number(cells[2])
+        if buy is None and sell is None:
+            continue
+        out.append(record(SOURCE, cells[0], "gold",
+                          buy * 10 if buy else None, sell * 10 if sell else None,
+                          updated, fetched_at))
+    return out
+
+
+def parse_silver(page, time_json, fetched_at=None):
+    t = json.loads(time_json)
+    updated = vn_datetime(t["lastDate"], t["lastTime"]) if t.get("lastDate") else ""
+    out = []
+    for cells in table_rows(page):
+        if len(cells) != 4:
+            continue
+        unit = cells[1].upper().replace(" ", "")
+        if unit == "VNĐ/LƯỢNG":
+            factor = 1
+        elif unit == "VNĐ/KG":
+            factor = 1 / LUONG_PER_KG
+        else:
+            continue  # dòng tiêu đề
+        buy, sell = parse_vn_number(cells[2]), parse_vn_number(cells[3])
+        out.append(record(SOURCE, cells[0], "silver",
+                          round(buy * factor) if buy else None,
+                          round(sell * factor) if sell else None, updated, fetched_at))
+    return out
+
+
+def parse(raw, fetched_at=None):
+    return (parse_gold(raw["gold"], fetched_at)
+            + parse_silver(raw["silver"], raw["silver_time"], fetched_at))
+
+
+def run():
+    return parse(fetch())
