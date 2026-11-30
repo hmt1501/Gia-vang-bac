@@ -1,3 +1,4 @@
+# Chạy tay: gh workflow run test-sources
 name: test-sources
 
 on:
