@@ -2,7 +2,7 @@
 
 Thế giới lịch sử = giá đóng cửa hợp đồng tương lai COMEX (Yahoo GC=F, SI=F) × tỷ giá bán USD Vietcombank
 theo ngày — khác chút so với giá spot dùng hằng ngày, nên product_raw ghi rõ để phân biệt.
-Chỉ nạp những ngày trước ngày sớm nhất đã có trong price_log → chạy lại không bị trùng.
+Chỉ nạp những ngày chưa có trong bảng daily (trước hôm nay) → chạy lại chỉ bù ngày còn thiếu, không trùng.
 """
 import json
 import re
@@ -90,11 +90,8 @@ def run(dry=False):
 
     today = date.fromisoformat(now_vn()[:10])  # ngày theo giờ VN, không theo giờ máy chạy (UTC)
     first = today - timedelta(days=DAYS)
-    if not dry:
-        earliest = db.select("price_log", select="fetched_at", order="fetched_at.asc", limit=1)
-        if earliest:
-            today = date.fromisoformat(str(earliest[0]["fetched_at"])[:10])
-    days = [(first + timedelta(n)).isoformat() for n in range((today - first).days)]
+    done = set() if dry else {str(r["date"]) for r in db.select("daily", select="date")}
+    days = [d for d in ((first + timedelta(n)).isoformat() for n in range(DAYS)) if d not in done]
     if not days:
         print("Không còn ngày nào cần nạp.")
         return
@@ -126,9 +123,8 @@ def run(dry=False):
 
     db.insert("mapping", [{"source": s, "product_raw": n, "product_code": c} for s, n, c in EXTRA_MAPPING],
               upsert=True)
-    db.insert("daily", daily_rows, upsert=True)
-    # Ghi mới nhất trước: nếu đứt giữa chừng, lần chạy lại sẽ nạp tiếp phần cũ hơn ngày sớm nhất đã có
-    log_rows.sort(key=lambda r: r["fetched_at"], reverse=True)
+    # price_log trước, daily sau cùng: daily là dấu "ngày đã nạp xong" → đứt giữa chừng thì lần sau nạp lại
     for i in range(0, len(log_rows), 500):
         db.insert("price_log", log_rows[i:i + 500])
+    db.insert("daily", daily_rows, upsert=True)
     print("Xong.")

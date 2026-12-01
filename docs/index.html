@@ -6,21 +6,28 @@
 <title>Giá vàng bạc</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --line:#e5e5e5; --up:#0a7d32; --down:#c62828; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#eee; --muted:#999; --line:#333; --up:#4caf50; --down:#ef5350; } }
+  :root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --line:#e5e5e5; --chip:#f2f2f2; --accent:#1565c0; --up:#0a7d32; --down:#c62828; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#eee; --muted:#999; --line:#333; --chip:#222; --accent:#64b5f6; --up:#4caf50; --down:#ef5350; } }
   body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, sans-serif; }
   main { max-width:1200px; margin:0 auto; }
-  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:16px; margin:28px 0 8px; }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:16px; margin:24px 0 8px; }
   .muted { color:var(--muted); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap:16px; }
-  .card { border:1px solid var(--line); border-radius:8px; padding:12px; min-height:280px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; padding:12px; border:1px solid var(--line); border-radius:8px; margin-top:12px; }
+  .group { display:flex; flex-direction:column; gap:6px; }
+  .group > span { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  button, select, input { font:inherit; color:var(--fg); background:var(--chip); border:1px solid var(--line); border-radius:6px; padding:5px 10px; }
+  button { cursor:pointer; } button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  label.chk { display:inline-flex; gap:5px; align-items:center; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--chip); cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap:16px; margin-top:16px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:12px; height:340px; }
   .wrap { overflow-x:auto; }
   table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
   th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
   th:nth-child(-n+3), td:nth-child(-n+3) { text-align:left; }
   td:nth-child(2) { white-space:normal; min-width:220px; }
   .up { color:var(--up); } .down { color:var(--down); }
-  input { padding:6px 8px; width:min(100%, 320px); border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+  #q { width:min(100%, 320px); }
 </style>
 </head>
 <body>
@@ -28,16 +35,36 @@
   <h1>Giá vàng bạc Việt Nam</h1>
   <div class="muted" id="status">Đang tải…</div>
 
-  <h2>Biểu đồ theo ngày (VND/lượng, giá bán cuối ngày)</h2>
+  <div class="controls" role="group" aria-label="Bộ lọc biểu đồ">
+    <div class="group"><span>Sản phẩm</span>
+      <select id="code" aria-label="Sản phẩm">
+        <option value="SJC_BAR">Vàng miếng SJC</option>
+        <option value="RING_9999">Nhẫn 9999</option>
+        <option value="JEWELRY_9999">Nữ trang 9999</option>
+        <option value="SILVER_BAR_999">Bạc 999 (1 lượng)</option>
+        <option value="SILVER_BAR_999_KG">Bạc 999 (1 kg, quy về lượng)</option>
+      </select>
+    </div>
+    <div class="group"><span>Khoảng thời gian</span>
+      <div class="row" id="ranges">
+        <button data-days="7">7 ngày</button><button data-days="30">30 ngày</button>
+        <button data-days="90">90 ngày</button><button data-days="365">1 năm</button>
+        <input type="date" id="from" aria-label="Từ ngày"> – <input type="date" id="to" aria-label="Đến ngày">
+      </div>
+    </div>
+    <div class="group"><span>Đơn vị bán</span><div class="row" id="sources"></div></div>
+    <div class="group"><span>Giá</span>
+      <div class="row" id="side"><button data-side="sell" aria-pressed="true">Bán ra</button><button data-side="buy">Mua vào</button></div>
+    </div>
+  </div>
+
   <div class="grid">
-    <div class="card"><canvas id="c1" aria-label="Biểu đồ giá vàng"></canvas></div>
-    <div class="card"><canvas id="c2" aria-label="Biểu đồ giá bạc"></canvas></div>
-    <div class="card"><canvas id="c3" aria-label="Chênh lệch vàng so với thế giới"></canvas></div>
-    <div class="card"><canvas id="c4" aria-label="Chênh lệch bạc so với thế giới"></canvas></div>
+    <div class="card"><canvas id="price" aria-label="Biểu đồ giá theo đơn vị bán"></canvas></div>
+    <div class="card"><canvas id="gap" aria-label="Biểu đồ chênh lệch trong nước so với thế giới"></canvas></div>
   </div>
 
   <h2>Giá mới nhất (VND/lượng)</h2>
-  <input id="q" type="search" placeholder="Lọc theo nguồn, tên, mã…" aria-label="Lọc bảng giá">
+  <input id="q" type="search" placeholder="Lọc theo tên, mã…" aria-label="Lọc bảng giá">
   <div class="wrap"><table>
     <thead><tr><th>Nguồn</th><th>Sản phẩm</th><th>Mã</th><th>Mua</th><th>Bán</th><th>Chênh lệch</th><th>Δ bán so với hôm qua</th><th>Cập nhật</th></tr></thead>
     <tbody id="rows"></tbody>
@@ -48,49 +75,137 @@
 const SUPABASE_URL = "https://cpjvxemfpenicfkptbxw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zTyH6YyF--5Yx6ZJeG1SSA_W-QQBDGB";
 
-const fmt = n => n == null ? "" : Number(n).toLocaleString("vi-VN");
-const api = path => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } })
-  .then(r => r.ok ? r.json() : r.text().then(t => Promise.reject(new Error(`HTTP ${r.status}: ${t}`))));
+const SOURCES = { PHUQUY: "Phú Quý", DOJI: "DOJI", PNJ: "PNJ", ANCARAT: "Ancarat" };
+const COLORS = { PHUQUY: "#e6a700", DOJI: "#d32f2f", PNJ: "#1e88e5", ANCARAT: "#8e24aa", WORLD: "#9e9e9e" };
+const SILVER = code => code.startsWith("SILVER");
 
-function chart(id, title, daily, series) {
-  new Chart(document.getElementById(id), {
+const fmt = n => n == null ? "" : Number(n).toLocaleString("vi-VN");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const iso = d => d.toISOString().slice(0, 10);
+
+async function api(path) {
+  // PostgREST trả tối đa 1000 dòng/lần → lấy theo trang
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Range: `${from}-${from + 999}` } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
+    const rows = await r.json();
+    out.push(...rows);
+    if (rows.length < 1000) return out;
+  }
+}
+
+const state = { code: "SJC_BAR", side: "sell", from: "", to: "", sources: new Set(Object.keys(SOURCES)), latest: [] };
+const charts = {};
+
+function lineChart(id, title, datasets, stepped, xmin, xmax) {
+  charts[id]?.destroy();
+  charts[id] = new Chart(document.getElementById(id), {
     type: "line",
-    data: { labels: daily.map(d => d.date),
-            datasets: series.map(([key, label]) => ({ label, data: daily.map(d => d[key]), spanGaps: true, pointRadius: 2 })) },
-    options: { maintainAspectRatio: false, plugins: { title: { display: true, text: title } },
-               scales: { y: { ticks: { callback: v => fmt(v) } } } },
+    data: { datasets },
+    options: {
+      maintainAspectRatio: false, parsing: false, normalized: true,
+      interaction: { mode: "nearest", intersect: false },
+      plugins: { title: { display: true, text: title },
+                 tooltip: { callbacks: { title: i => new Date(i[0].parsed.x).toLocaleString("vi-VN"),
+                                         label: i => `${i.dataset.label}: ${fmt(i.parsed.y)}` } } },
+      elements: { line: { stepped }, point: { radius: 0, hitRadius: 6 } },
+      scales: { x: { type: "linear", min: xmin, max: xmax,
+                     ticks: { maxTicksLimit: 8, callback: v => new Date(v).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) } },
+                y: { ticks: { callback: v => fmt(v) } } },
+    },
   });
 }
 
-function renderTable(latest, q) {
-  q = q.trim().toLowerCase();
-  document.getElementById("rows").innerHTML = latest
+// "2026-12-01T09:54:00" là giờ VN → mốc thời gian tuyệt đối
+const ts = s => Date.parse(String(s).slice(0, 19) + "+07:00");
+
+async function draw() {
+  const { code, side, from, to } = state;
+  const col = side === "sell" ? "sell_price" : "buy_price";
+  const world = SILVER(code) ? "XAG_VND" : "XAU_VND";
+  const range = `&fetched_at=gte.${from}&fetched_at=lt.${iso(new Date(Date.parse(to) + 864e5))}`;
+  document.getElementById("status").textContent = "Đang tải…";
+  const [rows, daily] = await Promise.all([
+    api(`price_log?select=fetched_at,source,${col}&product_code=in.(${code},${world})${range}&order=fetched_at`),
+    api(`daily?select=date,${SILVER(code) ? "gap_silver" : "gap_gold"}&date=gte.${from}&date=lte.${to}&order=date`),
+  ]);
+  const start = ts(from + "T00:00:00"), end = Math.min(Date.now(), ts(to + "T00:00:00") + 864e5);
+  const series = {};
+  for (const r of rows) {
+    if (r[col] == null || (r.source !== "WORLD" && !state.sources.has(r.source))) continue;
+    (series[r.source] ??= []).push({ x: ts(r.fetched_at), y: r[col] });
+  }
+  // price_log chỉ ghi khi giá đổi → kéo bậc cuối tới hiện tại để thấy giá đang áp dụng
+  for (const pts of Object.values(series)) pts.push({ x: end, y: pts[pts.length - 1].y });
+  const label = document.getElementById("code").selectedOptions[0].text;
+  lineChart("price", `${label}, giá ${side === "sell" ? "bán ra" : "mua vào"} (VND/lượng)`,
+    Object.entries(series).map(([s, data]) => ({
+      label: s === "WORLD" ? "Thế giới quy đổi" : SOURCES[s] ?? s, data,
+      borderColor: COLORS[s], backgroundColor: COLORS[s], borderDash: s === "WORLD" ? [6, 4] : [], borderWidth: 2 })), true, start, end);
+  const gapCol = SILVER(code) ? "gap_silver" : "gap_gold";
+  lineChart("gap", `Chênh lệch ${SILVER(code) ? "bạc 999" : "vàng miếng SJC"} − thế giới (VND/lượng, cuối ngày)`,
+    [{ label: "Chênh lệch", data: daily.filter(d => d[gapCol] != null).map(d => ({ x: ts(d.date + "T17:00:00"), y: d[gapCol] })),
+       borderColor: "#26a69a", backgroundColor: "#26a69a", borderWidth: 2, pointRadius: 2 }], false, start, end);
+  const n = Object.values(series).reduce((a, p) => a + p.length - 1, 0);
+  const last = state.latest.map(r => r.fetched_at).sort().pop();
+  document.getElementById("status").textContent =
+    `Lần cào gần nhất: ${String(last ?? "chưa có").replace("T", " ").slice(0, 16)} (giờ VN) · ${n} điểm giá trong khoảng đã chọn`;
+}
+
+function renderTable() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  document.getElementById("rows").innerHTML = state.latest
+    .filter(r => r.source === "WORLD" || state.sources.has(r.source))
     .filter(r => !q || [r.source, r.product_raw, r.product_code].join(" ").toLowerCase().includes(q))
     .map(r => {
       const cls = r.change_sell > 0 ? "up" : r.change_sell < 0 ? "down" : "";
       const pct = r.change_sell_pct == null ? "" : ` (${(r.change_sell_pct * 100).toFixed(2)}%)`;
-      const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      return `<tr><td>${esc(r.source)}</td><td>${esc(r.product_raw)}</td><td>${esc(r.product_code)}</td>
+      return `<tr><td>${esc(SOURCES[r.source] ?? r.source)}</td><td>${esc(r.product_raw)}</td><td>${esc(r.product_code)}</td>
         <td>${fmt(r.buy_price)}</td><td>${fmt(r.sell_price)}</td><td>${fmt(r.spread)}</td>
         <td class="${cls}">${r.change_sell == null ? "" : (r.change_sell > 0 ? "+" : "") + fmt(r.change_sell) + pct}</td>
         <td>${esc(String(r.fetched_at ?? "").replace("T", " ").slice(0, 16))}</td></tr>`;
     }).join("");
 }
 
-Promise.all([
-  api("daily?select=*&order=date"),
-  api("latest?select=*&order=product_code.asc.nullslast,source,product_raw"),
-]).then(([daily, latest]) => {
-  chart("c1", "Vàng: SJC miếng, nhẫn 9999, thế giới quy đổi", daily,
-        [["sjc_bar", "SJC miếng"], ["ring_9999", "Nhẫn 9999"], ["xau_vnd", "Thế giới"]]);
-  chart("c2", "Bạc 999 và thế giới quy đổi", daily, [["silver_999", "Bạc 999"], ["xag_vnd", "Thế giới"]]);
-  chart("c3", "Chênh lệch vàng miếng SJC − thế giới", daily, [["gap_gold", "Chênh lệch"]]);
-  chart("c4", "Chênh lệch bạc − thế giới", daily, [["gap_silver", "Chênh lệch"]]);
-  renderTable(latest, "");
-  document.getElementById("q").addEventListener("input", e => renderTable(latest, e.target.value));
-  const last = latest.map(r => r.fetched_at).sort().pop();
-  document.getElementById("status").textContent = `Lần cào gần nhất: ${String(last ?? "chưa có").replace("T", " ").slice(0, 16)} (giờ VN) · ${latest.length} sản phẩm`;
-}).catch(e => { document.getElementById("status").textContent = "Lỗi tải dữ liệu: " + e.message; });
+function setRange(days) {
+  const now = new Date(Date.now() + 7 * 36e5);  // ngày theo giờ VN
+  state.to = iso(now);
+  state.from = iso(new Date(now - (days - 1) * 864e5));
+  document.getElementById("from").value = state.from;
+  document.getElementById("to").value = state.to;
+  for (const b of document.querySelectorAll("#ranges button")) b.setAttribute("aria-pressed", b.dataset.days == days);
+}
+
+const redraw = () => draw().catch(e => { document.getElementById("status").textContent = "Lỗi tải dữ liệu: " + e.message; });
+
+document.getElementById("sources").innerHTML = Object.entries(SOURCES).map(([k, v]) =>
+  `<label class="chk"><input type="checkbox" value="${k}" checked><span style="color:${COLORS[k]}">■</span>${v}</label>`).join("");
+document.getElementById("sources").addEventListener("change", e => {
+  e.target.checked ? state.sources.add(e.target.value) : state.sources.delete(e.target.value);
+  renderTable(); redraw();
+});
+document.getElementById("code").addEventListener("change", e => { state.code = e.target.value; redraw(); });
+document.getElementById("side").addEventListener("click", e => {
+  if (!e.target.dataset.side) return;
+  state.side = e.target.dataset.side;
+  for (const b of document.querySelectorAll("#side button")) b.setAttribute("aria-pressed", b === e.target);
+  redraw();
+});
+document.getElementById("ranges").addEventListener("click", e => { if (e.target.dataset.days) { setRange(+e.target.dataset.days); redraw(); } });
+for (const id of ["from", "to"]) document.getElementById(id).addEventListener("change", e => {
+  state[id] = e.target.value;
+  for (const b of document.querySelectorAll("#ranges button")) b.setAttribute("aria-pressed", false);
+  if (state.from && state.to) redraw();
+});
+document.getElementById("q").addEventListener("input", renderTable);
+
+setRange(90);
+api("latest?select=*&order=product_code.asc.nullslast,source,product_raw")
+  // mã trống lưu là "" chứ không phải null → tự xếp sản phẩm đã có mã lên trước
+  .then(rows => { state.latest = rows.sort((a, b) => !a.product_code - !b.product_code); renderTable(); return draw(); })
+  .catch(e => { document.getElementById("status").textContent = "Lỗi tải dữ liệu: " + e.message; });
 </script>
 </body>
 </html>
