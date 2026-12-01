@@ -29,11 +29,11 @@ def test_merge_skips_unchanged_and_logs_changed():
     _, latest, _ = pipeline.merge([rec("A", 100, 110), rec("B", 200, 210)], [], "2026-11-30")
     log, latest2, _ = pipeline.merge([rec("A", 100, 110, "2026-11-30 09:30:00"),
                                       rec("B", 201, 210, "2026-11-30 09:30:00")], latest, "2026-11-30")
-    assert [row[2] for row in log] == ["B"]
+    assert [row["product_raw"] for row in log] == ["B"]
     assert len(latest2) == 2
 
 
-def test_merge_values_read_back_from_sheet_as_floats():
+def test_merge_values_read_back_from_db_as_floats():
     old = [{"source": "PNJ", "product_raw": "A", "buy_price": 100.0, "sell_price": 110.0,
             "fetched_at": "2026-11-30 09:00:00", "prev_day_buy": "", "prev_day_sell": ""}]
     log, _, _ = pipeline.merge([rec("A", 100, 110)], old, "2026-11-30")
@@ -74,7 +74,7 @@ def test_failures_alert_once_after_three_and_reset_on_success():
     assert len(third) == 1 and "3 lần" in third[0]
     assert pipeline.update_failures(state, {"DOJI": (0, "Timeout")}) == []  # không lặp lại
     assert pipeline.update_failures(state, {"DOJI": (14, None)}) == []
-    assert state["fail:DOJI"] == 0 and "alerted:DOJI" not in state
+    assert state["fail:DOJI"] == 0 and state["alerted:DOJI"] == 0
     for _ in range(2):
         pipeline.update_failures(state, {"DOJI": (0, "x")})
     assert len(pipeline.update_failures(state, {"DOJI": (0, "x")})) == 1  # sự cố mới → email mới
@@ -89,12 +89,12 @@ def test_daily_row_uses_source_priority_and_gaps():
         {"source": "WORLD", "product_code": "XAU_VND", "sell_price": 115_000_000},
         {"source": "WORLD", "product_code": "XAG_VND", "sell_price": 1_385_000},
     ]
-    row = dict(zip(pipeline.DAILY_FIELDS, pipeline.daily_row(latest, "2026-11-30")))
+    row = pipeline.daily_row(latest, "2026-11-30")
     assert row["sjc_bar"] == 135_600_000  # DOJI đứng trước PNJ
     assert row["ring_9999"] == 133_700_000  # DOJI không có → PNJ
     assert row["gap_gold"] == 20_600_000 and row["gap_silver"] == 205_000
 
 
 def test_daily_row_blank_when_missing():
-    row = dict(zip(pipeline.DAILY_FIELDS, pipeline.daily_row([], "2026-11-30")))
-    assert row["sjc_bar"] == "" and row["gap_gold"] == ""
+    row = pipeline.daily_row([], "2026-11-30")
+    assert row["sjc_bar"] is None and row["gap_gold"] is None

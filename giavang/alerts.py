@@ -1,21 +1,17 @@
-"""Email cảnh báo qua Gmail SMTP (App Password)."""
+"""Cảnh báo bằng cách mở GitHub Issue trong repo — GitHub tự email cho chủ repo, không cần mật khẩu email."""
 import os
-import smtplib
-from email.message import EmailMessage
+
+import requests
 
 
 def send(subject, lines):
-    """Cần GMAIL_USER và GMAIL_APP_PASSWORD; ALERT_TO mặc định = GMAIL_USER. Thiếu cấu hình → chỉ in ra log."""
-    user, password = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
-    body = "\n".join(lines)
-    if not (user and password):
-        print(f"[alert, chưa cấu hình email] {subject}\n{body}")
+    """Trong GitHub Actions cần GITHUB_TOKEN (quyền issues: write) và GITHUB_REPOSITORY. Thiếu → chỉ in ra log."""
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    body = "\n".join(f"- {line}" for line in lines)
+    print(f"[alert] {subject}\n{body}")
+    if not (token and repo):
         return
-    msg = EmailMessage()
-    msg["Subject"] = f"[Giá vàng bạc] {subject}"
-    msg["From"] = user
-    msg["To"] = os.environ.get("ALERT_TO") or user
-    msg.set_content(body)
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
-        s.login(user, password)
-        s.send_message(msg)
+    r = requests.post(f"https://api.github.com/repos/{repo}/issues",
+                      headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+                      json={"title": f"[Giá vàng bạc] {subject}", "body": body}, timeout=30)
+    r.raise_for_status()

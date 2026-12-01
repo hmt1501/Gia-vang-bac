@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giá vàng bạc</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --line:#e5e5e5; --up:#0a7d32; --down:#c62828; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#eee; --muted:#999; --line:#333; --up:#4caf50; --down:#ef5350; } }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, sans-serif; }
+  main { max-width:1200px; margin:0 auto; }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:16px; margin:28px 0 8px; }
+  .muted { color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap:16px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:12px; min-height:280px; }
+  .wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th:nth-child(-n+3), td:nth-child(-n+3) { text-align:left; }
+  td:nth-child(2) { white-space:normal; min-width:220px; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  input { padding:6px 8px; width:min(100%, 320px); border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Giá vàng bạc Việt Nam</h1>
+  <div class="muted" id="status">Đang tải…</div>
+
+  <h2>Biểu đồ theo ngày (VND/lượng, giá bán cuối ngày)</h2>
+  <div class="grid">
+    <div class="card"><canvas id="c1" aria-label="Biểu đồ giá vàng"></canvas></div>
+    <div class="card"><canvas id="c2" aria-label="Biểu đồ giá bạc"></canvas></div>
+    <div class="card"><canvas id="c3" aria-label="Chênh lệch vàng so với thế giới"></canvas></div>
+    <div class="card"><canvas id="c4" aria-label="Chênh lệch bạc so với thế giới"></canvas></div>
+  </div>
+
+  <h2>Giá mới nhất (VND/lượng)</h2>
+  <input id="q" type="search" placeholder="Lọc theo nguồn, tên, mã…" aria-label="Lọc bảng giá">
+  <div class="wrap"><table>
+    <thead><tr><th>Nguồn</th><th>Sản phẩm</th><th>Mã</th><th>Mua</th><th>Bán</th><th>Chênh lệch</th><th>Δ bán so với hôm qua</th><th>Cập nhật</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</main>
+<script>
+// Publishable key (sb_publishable_...) được phép công khai: RLS chỉ cho đọc price_log, latest, daily.
+const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_...";
+
+const fmt = n => n == null ? "" : Number(n).toLocaleString("vi-VN");
+const api = path => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } })
+  .then(r => r.ok ? r.json() : r.text().then(t => Promise.reject(new Error(`HTTP ${r.status}: ${t}`))));
+
+function chart(id, title, daily, series) {
+  new Chart(document.getElementById(id), {
+    type: "line",
+    data: { labels: daily.map(d => d.date),
+            datasets: series.map(([key, label]) => ({ label, data: daily.map(d => d[key]), spanGaps: true, pointRadius: 2 })) },
+    options: { maintainAspectRatio: false, plugins: { title: { display: true, text: title } },
+               scales: { y: { ticks: { callback: v => fmt(v) } } } },
+  });
+}
+
+function renderTable(latest, q) {
+  q = q.trim().toLowerCase();
+  document.getElementById("rows").innerHTML = latest
+    .filter(r => !q || [r.source, r.product_raw, r.product_code].join(" ").toLowerCase().includes(q))
+    .map(r => {
+      const cls = r.change_sell > 0 ? "up" : r.change_sell < 0 ? "down" : "";
+      const pct = r.change_sell_pct == null ? "" : ` (${(r.change_sell_pct * 100).toFixed(2)}%)`;
+      const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      return `<tr><td>${esc(r.source)}</td><td>${esc(r.product_raw)}</td><td>${esc(r.product_code)}</td>
+        <td>${fmt(r.buy_price)}</td><td>${fmt(r.sell_price)}</td><td>${fmt(r.spread)}</td>
+        <td class="${cls}">${r.change_sell == null ? "" : (r.change_sell > 0 ? "+" : "") + fmt(r.change_sell) + pct}</td>
+        <td>${esc(String(r.fetched_at ?? "").replace("T", " ").slice(0, 16))}</td></tr>`;
+    }).join("");
+}
+
+Promise.all([
+  api("daily?select=*&order=date"),
+  api("latest?select=*&order=product_code.asc.nullslast,source,product_raw"),
+]).then(([daily, latest]) => {
+  chart("c1", "Vàng: SJC miếng, nhẫn 9999, thế giới quy đổi", daily,
+        [["sjc_bar", "SJC miếng"], ["ring_9999", "Nhẫn 9999"], ["xau_vnd", "Thế giới"]]);
+  chart("c2", "Bạc 999 và thế giới quy đổi", daily, [["silver_999", "Bạc 999"], ["xag_vnd", "Thế giới"]]);
+  chart("c3", "Chênh lệch vàng miếng SJC − thế giới", daily, [["gap_gold", "Chênh lệch"]]);
+  chart("c4", "Chênh lệch bạc − thế giới", daily, [["gap_silver", "Chênh lệch"]]);
+  renderTable(latest, "");
+  document.getElementById("q").addEventListener("input", e => renderTable(latest, e.target.value));
+  const last = latest.map(r => r.fetched_at).sort().pop();
+  document.getElementById("status").textContent = `Lần cào gần nhất: ${String(last ?? "chưa có").replace("T", " ").slice(0, 16)} (giờ VN) · ${latest.length} sản phẩm`;
+}).catch(e => { document.getElementById("status").textContent = "Lỗi tải dữ liệu: " + e.message; });
+</script>
+</body>
+</html>

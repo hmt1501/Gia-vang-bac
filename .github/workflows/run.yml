@@ -1,5 +1,5 @@
-# Cào giá 30 phút/lần từ 08:00 đến 18:00 giờ Việt Nam (UTC+7).
-# Chạy tay: gh workflow run run -f command=setup   (hoặc run / dry-run)
+# Cào giá 30 phút/lần từ 08:00 đến 18:00 giờ Việt Nam (UTC+7), ghi vào Supabase.
+# Chạy tay: gh workflow run run            (hoặc: gh workflow run run -f command=dry-run)
 name: run
 
 on:
@@ -9,14 +9,18 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "run | setup | dry-run"
+        description: "run | dry-run"
         default: run
         type: choice
-        options: [run, setup, dry-run]
+        options: [run, dry-run]
 
 concurrency:
   group: giavang
   cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write  # cảnh báo = mở GitHub Issue
 
 jobs:
   run:
@@ -32,8 +36,6 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python -m giavang ${{ inputs.command || 'run' }}
         env:
-          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          SHEET_ID: ${{ secrets.SHEET_ID }}
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          ALERT_TO: ${{ secrets.ALERT_TO }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}

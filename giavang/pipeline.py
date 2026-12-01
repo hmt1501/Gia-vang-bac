@@ -1,14 +1,10 @@
-"""Logic xử lý thuần (không mạng, không sheet) để test được bằng pytest."""
+"""Logic xử lý thuần (không mạng, không DB) để test được bằng pytest."""
 import re
 
 from .core import FIELDS
 
-LATEST_FIELDS = ["source", "product_raw", "product_code", "metal", "buy_price", "sell_price", "spread",
-                 "prev_day_buy", "prev_day_sell", "change_buy", "change_sell", "change_sell_pct",
-                 "price_updated_at", "fetched_at"]
-DAILY_FIELDS = ["date", "sjc_bar", "ring_9999", "silver_999", "xau_vnd", "xag_vnd", "gap_gold", "gap_silver"]
 
-# Cột Daily ← product_code, lấy từ nguồn đầu tiên có dữ liệu trong danh sách
+# Cột daily ← product_code, lấy từ nguồn đầu tiên có dữ liệu trong danh sách
 DAILY_SERIES = {
     "sjc_bar": ("SJC_BAR", ["DOJI", "PNJ", "PHUQUY"]),
     "ring_9999": ("RING_9999", ["DOJI", "PNJ", "PHUQUY"]),
@@ -26,14 +22,14 @@ def norm(name):
 
 
 def num(v):
-    """Giá trị đọc từ sheet ('' / None / '1.2e8' / 131200000) → int hoặc None."""
+    """Giá trị đọc từ DB ('' / None / 131200000.0) → int hoặc None."""
     if v in ("", None):
         return None
     return round(float(v))
 
 
 def apply_mapping(records, mapping_rows):
-    """Điền product_code từ sheet Mapping (khớp source + tên đã chuẩn hóa). Không khớp → để trống."""
+    """Điền product_code từ bảng mapping (khớp source + tên đã chuẩn hóa). Không khớp → để trống."""
     table = {(r["source"], norm(r["product_raw"])): r["product_code"] for r in mapping_rows if r.get("product_code")}
     for r in records:
         r["product_code"] = table.get((r["source"], norm(r["product_raw"])), "")
@@ -56,9 +52,9 @@ def _pct(new, old):
 
 
 def merge(records, latest_rows, today):
-    """Trả về (dòng cần ghi PriceLog, Latest mới, danh sách nghi parse sai).
+    """Trả về (bản ghi cần thêm vào price_log, latest mới, danh sách nghi parse sai).
 
-    Chỉ ghi PriceLog khi giá mua hoặc bán khác lần ghi gần nhất (lấy từ Latest).
+    Chỉ ghi price_log khi giá mua hoặc bán khác lần ghi gần nhất (lấy từ latest).
     prev_day_* = giá cuối cùng của ngày trước, chuyển sang ở lần chạy đầu tiên trong ngày.
     """
     latest = {(r["source"], r["product_raw"]): dict(r) for r in latest_rows}
@@ -70,7 +66,7 @@ def merge(records, latest_rows, today):
         if old:
             old_buy, old_sell = num(old.get("buy_price")), num(old.get("sell_price"))
             if (buy, sell) != (old_buy, old_sell):
-                log_rows.append([r[f] if r[f] is not None else "" for f in FIELDS])
+                log_rows.append({f: r[f] for f in FIELDS})
             for label, new, prev in (("mua", buy, old_buy), ("bán", sell, old_sell)):
                 p = _pct(new, prev)
                 if p is not None and abs(p) > DEVIATION_LIMIT:
@@ -81,7 +77,7 @@ def merge(records, latest_rows, today):
             else:
                 prev_buy, prev_sell = num(old.get("prev_day_buy")), num(old.get("prev_day_sell"))
         else:
-            log_rows.append([r[f] if r[f] is not None else "" for f in FIELDS])
+            log_rows.append({f: r[f] for f in FIELDS})
             prev_buy = prev_sell = None
 
         change_sell = sell - prev_sell if sell is not None and prev_sell is not None else None
@@ -112,7 +108,7 @@ def update_failures(state, results):
                 to_alert.append(f"{src}: {state[fk]} lần liên tiếp {'lỗi: ' + error if error else 'trả về rỗng'}")
         else:
             state[fk] = 0
-            state.pop(ak, None)
+            state[ak] = 0
     return to_alert
 
 
@@ -123,4 +119,4 @@ def daily_row(latest_rows, today):
         row[col] = next((by[(s, code)] for s in sources if by.get((s, code)) is not None), None)
     row["gap_gold"] = row["sjc_bar"] - row["xau_vnd"] if row["sjc_bar"] and row["xau_vnd"] else None
     row["gap_silver"] = row["silver_999"] - row["xag_vnd"] if row["silver_999"] and row["xag_vnd"] else None
-    return [row[c] if row[c] is not None else "" for c in DAILY_FIELDS]
+    return row

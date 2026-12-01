@@ -18,7 +18,7 @@ def now_vn():
 
 
 def record(source, product_raw, metal, buy, sell, price_updated_at="", fetched_at=None):
-    """Bản ghi chuẩn hóa. product_code được điền sau, từ sheet Mapping."""
+    """Bản ghi chuẩn hóa. product_code được điền sau, từ bảng mapping."""
     return {
         "fetched_at": fetched_at or now_vn(),
         "source": source,

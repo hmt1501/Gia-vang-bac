@@ -1,4 +1,4 @@
-"""python -m giavang run | setup | dry-run"""
+"""python -m giavang run | dry-run"""
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -33,42 +33,39 @@ def run(dry=False):
             print(f"{src}: {n} bản ghi" + (f" — {err}" if err else ""))
         return
 
-    from . import sheets  # import trễ để dry-run không cần gspread/credential
+    from . import db  # import trễ để dry-run không cần credential
 
-    book = sheets.open_book()
-    records = pipeline.apply_mapping(records, sheets.read_records(book, "Mapping"))
-    log_rows, latest, deviations = pipeline.merge(records, sheets.read_records(book, "Latest"), today)
-    state = sheets.read_state(book)
+    records = pipeline.apply_mapping(records, db.select("mapping"))
+    log_rows, latest, deviations = pipeline.merge(records, db.select("latest"), today)
+    state = {r["key"]: r["value"] for r in db.select("state")}
     failures = pipeline.update_failures(state, per_source)
 
-    sheets.append(book, "PriceLog", log_rows)
-    sheets.write_latest(book, latest)
-    sheets.upsert_daily(book, pipeline.daily_row(latest, today))
+    db.insert("price_log", log_rows)
+    db.insert("latest", latest, upsert=True)
+    db.insert("daily", [pipeline.daily_row(latest, today)], upsert=True)
     errors = "; ".join(f"{s}: {e}" for s, (_, e) in per_source.items() if e)
-    sheets.append(book, "RunLog", [[fetched_at, round(time.time() - t0, 1), len(records),
-                                    ", ".join(f"{s}={n}" for s, (n, _) in per_source.items()), errors]])
-    sheets.write_state(book, state)
+    db.insert("run_log", [{"run_at": fetched_at, "duration_s": round(time.time() - t0, 1),
+                           "records": len(records),
+                           "per_source": ", ".join(f"{s}={n}" for s, (n, _) in per_source.items()),
+                           "errors": errors or None}])
+    db.insert("state", [{"key": k, "value": v} for k, v in state.items()], upsert=True)
 
     if failures:
         alerts.send("Nguồn lỗi hoặc rỗng liên tiếp", failures)
     if deviations:
         alerts.send("Giá lệch bất thường (nghi parse sai)", deviations)
-    print(f"{fetched_at}: {len(records)} bản ghi, {len(log_rows)} dòng mới vào PriceLog"
+    print(f"{fetched_at}: {len(records)} bản ghi, {len(log_rows)} dòng mới vào price_log"
           + (f"; lỗi: {errors}" if errors else ""))
 
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
-    if cmd == "setup":
-        from . import sheets
-        sheets.setup(sheets.open_book())
-        print("setup xong")
-    elif cmd == "dry-run":
+    if cmd == "dry-run":
         run(dry=True)
     elif cmd == "run":
         run()
     else:
-        sys.exit(f"Lệnh không hợp lệ: {cmd}. Dùng: run | setup | dry-run")
+        sys.exit(f"Lệnh không hợp lệ: {cmd}. Dùng: run | dry-run")
 
 
 if __name__ == "__main__":
