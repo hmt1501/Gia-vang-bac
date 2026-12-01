@@ -1,4 +1,4 @@
-"""python -m giavang run | dry-run"""
+"""python -m giavang run | dry-run | backfill | backfill-dry"""
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -62,10 +62,13 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
     if cmd == "dry-run":
         run(dry=True)
+    elif cmd in ("backfill", "backfill-dry"):
+        from . import backfill
+        backfill.run(dry=cmd == "backfill-dry")
     elif cmd == "run":
         run()
     else:
-        sys.exit(f"Lệnh không hợp lệ: {cmd}. Dùng: run | dry-run")
+        sys.exit(f"Lệnh không hợp lệ: {cmd}. Dùng: run | dry-run | backfill | backfill-dry")
 
 
 if __name__ == "__main__":

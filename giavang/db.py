@@ -21,10 +21,12 @@ def _check(r):
     return r
 
 
-def select(table):
-    # ponytail: PostgREST trên Supabase trả tối đa 1000 dòng/lần; chỉ dùng cho bảng nhỏ (latest, mapping, state)
+def select(table, **params):
+    """params theo cú pháp PostgREST, vd order="fetched_at.asc", limit=1."""
+    # ponytail: PostgREST trên Supabase trả tối đa 1000 dòng/lần; chỉ dùng cho bảng nhỏ hoặc truy vấn có limit
     base, headers = _base()
-    return _check(requests.get(f"{base}/{table}", params={"select": "*"}, headers=headers, timeout=TIMEOUT)).json()
+    return _check(requests.get(f"{base}/{table}", params={"select": "*", **params}, headers=headers,
+                               timeout=TIMEOUT)).json()
 
 
 def insert(table, rows, upsert=False):

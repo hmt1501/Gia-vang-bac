@@ -100,5 +100,8 @@ insert into mapping (source, product_raw, product_code) values
   ('ANCARAT', 'NHÓM BẠC TÍCH TRỮ ĐANG PHÁT HÀNH | Ngân Long Quảng Tiến 999 - 1 lượng', 'SILVER_BAR_999'),
   ('ANCARAT', 'NHÓM BẠC TÍCH TRỮ ĐANG PHÁT HÀNH | Ngân Long Quảng Tiến 999 - 1 Kilo', 'SILVER_BAR_999_KG'),
   ('WORLD', 'XAU spot × VCB USD sell', 'XAU_VND'),
-  ('WORLD', 'XAG spot × VCB USD sell', 'XAG_VND')
+  ('WORLD', 'XAG spot × VCB USD sell', 'XAG_VND'),
+  ('PHUQUY', 'Bạc thỏi Phú Quý 999 (1Kilo, 10 lượng, 5 lượng, 1 lượng)', 'SILVER_BAR_999'),
+  ('WORLD', 'XAU COMEX futures (GC=F) × VCB USD sell, lịch sử', 'XAU_VND'),
+  ('WORLD', 'XAG COMEX futures (SI=F) × VCB USD sell, lịch sử', 'XAG_VND')
 on conflict do nothing;

@@ -6,8 +6,9 @@ from .core import FIELDS
 
 # Cột daily ← product_code, lấy từ nguồn đầu tiên có dữ liệu trong danh sách
 DAILY_SERIES = {
-    "sjc_bar": ("SJC_BAR", ["DOJI", "PNJ", "PHUQUY"]),
-    "ring_9999": ("RING_9999", ["DOJI", "PNJ", "PHUQUY"]),
+    # Phú Quý đứng đầu: cũng là nguồn của dữ liệu lịch sử (backfill) → đường biểu đồ liền mạch
+    "sjc_bar": ("SJC_BAR", ["PHUQUY", "DOJI", "PNJ"]),
+    "ring_9999": ("RING_9999", ["PHUQUY", "DOJI", "PNJ"]),
     "silver_999": ("SILVER_BAR_999", ["PHUQUY", "DOJI", "ANCARAT"]),
     "xau_vnd": ("XAU_VND", ["WORLD"]),
     "xag_vnd": ("XAG_VND", ["WORLD"]),

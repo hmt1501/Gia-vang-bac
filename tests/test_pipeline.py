@@ -98,3 +98,9 @@ def test_daily_row_uses_source_priority_and_gaps():
 def test_daily_row_blank_when_missing():
     row = pipeline.daily_row([], "2026-11-30")
     assert row["sjc_bar"] is None and row["gap_gold"] is None
+
+
+def test_daily_row_prefers_phuquy_for_continuity_with_backfill():
+    latest = [{"source": "DOJI", "product_code": "SJC_BAR", "sell_price": 135_600_000},
+              {"source": "PHUQUY", "product_code": "SJC_BAR", "sell_price": 135_700_000}]
+    assert pipeline.daily_row(latest, "2026-12-01")["sjc_bar"] == 135_700_000

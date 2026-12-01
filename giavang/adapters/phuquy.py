@@ -17,19 +17,21 @@ def fetch():
             "silver_time": http_get(SILVER_TIME_URL)}
 
 
-def parse_gold(page, fetched_at=None):
+def parse_gold(page, fetched_at=None, silver=False):
+    """silver=True: giữ cả dòng bạc (VNĐ/chỉ) — dùng cho trang lịch sử /XemLai, nơi không có trang bạc riêng."""
     if "VNĐ/Chỉ" not in page:
         raise ValueError("Phú Quý vàng: không thấy đơn vị 'VNĐ/Chỉ', trang đã đổi định dạng")
     m = re.search(r"cập nhật lần cuối lúc (\d{1,2}:\d{2}) (\d{1,2}/\d{1,2}/\d{4})", page)
     updated = vn_datetime(m.group(2), m.group(1)) if m else ""
     out = []
     for cells in table_rows(page):
-        if len(cells) != 3 or "bạc" in cells[0].lower():  # bạc lấy ở trang riêng, có cột đơn vị
+        is_silver = "bạc" in cells[0].lower()
+        if len(cells) != 3 or (is_silver and not silver):  # bạc hằng ngày lấy ở trang riêng, có cột đơn vị
             continue
         buy, sell = parse_vn_number(cells[1]), parse_vn_number(cells[2])
         if buy is None and sell is None:
             continue
-        out.append(record(SOURCE, cells[0], "gold",
+        out.append(record(SOURCE, cells[0], "silver" if is_silver else "gold",
                           buy * 10 if buy else None, sell * 10 if sell else None,
                           updated, fetched_at))
     return out

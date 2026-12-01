@@ -9,10 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "run | dry-run"
+        description: "run | dry-run | backfill (nạp lịch sử, chạy 1 lần)"
         default: run
         type: choice
-        options: [run, dry-run]
+        options: [run, dry-run, backfill]
 
 concurrency:
   group: giavang
@@ -25,7 +25,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30  # backfill ~730 request tuần tự; run thường chỉ 1–2 phút
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
