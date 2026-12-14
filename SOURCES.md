@@ -59,6 +59,7 @@ Header: không cần cookie/token. Mọi request HTTP dùng User-Agent tự gi�
 ```
 
 ## Phú Quý — vàng
+- **12/2026:** trang đổi giao diện — tiêu đề "VNĐ/chỉ", mỗi ô có 2 số (`13,200,000` và `13,200` nghìn), giờ "Cập nhật lúc 10:26 · 14/12/2026". Adapter đọc được cả hai kiểu.
 - **URL:** `GET https://phuquygroup.vn/` — bảng `#priceList` render sẵn; "Giá vàng cập nhật lần cuối lúc 16:31 30/11/2026".
 - **Đơn vị:** header ghi **VNĐ/Chỉ** (13,570,000 → 135.700.000/lượng). Dòng "phi SJC" chỉ có giá mua. Bảng cũng có 2 dòng bạc (VNĐ/chỉ) — bỏ qua, dùng trang bạc riêng.
 - **Sản phẩm:** Vàng miếng SJC · Nhẫn tròn Phú Quý 999.9 · Phú Quý 1 Lượng 999.9 / 99.9 · Vàng trang sức 999.9 / 999 / 99 / 98 · Vàng 999.9 / 999.0 phi SJC
@@ -118,6 +119,13 @@ Header: không cần cookie/token. Mọi request HTTP dùng User-Agent tự gi�
 <tr><td>2</td><td>BẠC DOJI 99.9 - 5 LƯỢNG</td><td>8,155</td><td>8,505</td></tr>
 ```
 (Fixture: `fixtures/doji.html` = HTML sau khi render.)
+
+## giavang.org (bên thứ ba) — SJC, BTMC, BTMH, Mi Hồng, Ngọc Thẩm
+- **URL:** `GET https://giavang.org/trong-nuoc/{sjc|bao-tin-minh-chau|bao-tin-manh-hai|mi-hong|ngoc-tham}/` — HTML render sẵn, UA tự giới thiệu trả 200 (14/12/2026, IP VN).
+- **Đơn vị:** "x1000đ/lượng", dấu `.` là phân cách nghìn (132.000 → 132.000.000). Ngoại lệ: vài dòng ghi giá/chỉ (đồng xu 0.1, Tiểu Kim Cát 0,3 chỉ ≈ 13.200) → adapter nhân 10 khi < 20.000. Giá bạc lệch đơn vị (×10) → bỏ.
+- **Bảng:** `Khu vực | Loại vàng | Mua | Bán` (SJC, 12 khu vực, rowspan), `Thương phẩm | Loại vàng | Mua | Bán` (BTMC), hoặc 3 cột. product_raw = `Loại | Khu vực/Thương phẩm`.
+- **Thời điểm:** "Cập nhật lúc 10:25:02 14/12/2026".
+- **Lịch sử** `/trong-nuoc/sjc/lich-su/YYYY-MM-DD.html`: có dữ liệu cho ngày cũ (vd 2020) nhưng các ngày 2025–2026 đều trả "Không tìm thấy dữ liệu" → không dùng để backfill.
 
 ## SBJ (Sacombank-SBJ) — không hỗ trợ
 - `sbj.vn` chuyển hướng sang `sacombank-sbj.com` (Haravan). Giá bạc được đăng thành **bài viết chứa ảnh PNG** ("Bảng Tỷ Giá Bạc - Ngày 30/11/2026 - Bảng 15"), không có bảng HTML hay JSON.

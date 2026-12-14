@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from giavang.adapters import ancarat, doji, phuquy, pnj, world
+from giavang.adapters import ancarat, doji, giavangorg, phuquy, pnj, world
 from giavang.core import FIELDS
 
 FIX = Path(__file__).parent.parent / "fixtures"
@@ -92,3 +92,40 @@ def test_world():
     xau = by_name(recs)["XAU spot × VCB USD sell"]
     usd_oz = json.loads(read("xau.json"))["price"]
     assert xau["sell_price"] == round(usd_oz * 26030 * 37.5 / 31.1034768)
+
+
+def test_giavangorg_sjc_regions_rowspan():
+    recs = giavangorg.parse(read("giavangorg_sjc.html"), "SJC", "2026-12-14 10:30:00")
+    check_schema(recs, "SJC")
+    m = by_name(recs)
+    hcm = m["Vàng SJC 1L, 10L, 1KG | Hồ Chí Minh"]
+    assert (hcm["buy_price"], hcm["sell_price"]) == (132_000_000, 136_000_000)  # 132.000 x1000đ/lượng
+    assert hcm["price_updated_at"] == "2026-12-14 10:25"
+    assert "Nữ trang 41,7% | Hồ Chí Minh" in m  # dòng rowspan giữ khu vực của dòng trên
+    assert "Vàng SJC 1L, 10L, 1KG | Cà Mau" in m and len(recs) == 23
+
+
+def test_giavangorg_group_column_and_per_chi_rows():
+    m = by_name(giavangorg.parse(read("giavangorg_btmc.html"), "BTMC"))
+    assert m["Vàng miếng 999.9 (24k) | Vàng SJC"]["sell_price"] == 136_000_000
+    assert m["Đồng xu VRTL 0.1 999.9 (24k) | VRTL"]["sell_price"] == 135_800_000  # 13.580/chỉ → /lượng
+    assert m["Vàng 999.9 (24k) | Vàng Thị Trường"]["sell_price"] is None
+
+
+def test_giavangorg_three_columns_skips_silver():
+    recs = giavangorg.parse(read("giavangorg_btmh.html"), "BTMH")
+    check_schema(recs, "BTMH")
+    m = by_name(recs)
+    assert m["Vàng miếng SJC (Cty CP BTMH)"]["buy_price"] == 132_000_000
+    assert not any("Bạc" in n for n in m)
+
+
+def test_giavangorg_format_change_raises():
+    with pytest.raises(ValueError):
+        giavangorg.parse("<table><tr><td>A</td><td>1</td><td>2</td></tr></table>", "SJC")
+
+
+def test_phuquy_gold_new_layout():
+    m = by_name(phuquy.parse_gold(read("phuquy_gold_2026-12.html")))
+    assert (m["Vàng miếng SJC"]["buy_price"], m["Vàng miếng SJC"]["sell_price"]) == (132_000_000, 136_000_000)
+    assert m["Vàng miếng SJC"]["price_updated_at"] == "2026-12-14 10:26"

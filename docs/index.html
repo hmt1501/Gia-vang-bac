@@ -6,81 +6,125 @@
 <title>Giá vàng bạc</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --line:#e5e5e5; --chip:#f2f2f2; --accent:#1565c0; --up:#0a7d32; --down:#c62828; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#eee; --muted:#999; --line:#333; --chip:#222; --accent:#64b5f6; --up:#4caf50; --down:#ef5350; } }
-  body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, sans-serif; }
-  main { max-width:1200px; margin:0 auto; }
-  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:16px; margin:24px 0 8px; }
-  .muted { color:var(--muted); }
-  .controls { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; padding:12px; border:1px solid var(--line); border-radius:8px; margin-top:12px; }
-  .group { display:flex; flex-direction:column; gap:6px; }
-  .group > span { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  button, select, input { font:inherit; color:var(--fg); background:var(--chip); border:1px solid var(--line); border-radius:6px; padding:5px 10px; }
-  button { cursor:pointer; } button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
-  label.chk { display:inline-flex; gap:5px; align-items:center; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--chip); cursor:pointer; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap:16px; margin-top:16px; }
-  .card { border:1px solid var(--line); border-radius:8px; padding:12px; height:340px; }
-  .card.wide { grid-column:1 / -1; height:420px; }
+  :root { --bg:#f6f5f2; --card:#fff; --fg:#1c1b19; --muted:#6b6862; --line:#e7e4de; --chip:#f0eee9; --hi:#fff3d1; --up:#0a7d32; --down:#c62828; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121212; --card:#1b1b1b; --fg:#ece9e4; --muted:#9a968f; --line:#2e2c29; --chip:#262421; --hi:#3a2f14; --up:#4caf50; --down:#ef5350; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:1120px; margin:0 auto; padding:20px 16px 48px; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; }
+  h1 { font-size:22px; margin:0; } h2 { font-size:15px; margin:0; } h3 { font-size:13px; font-weight:500; color:var(--muted); margin:16px 0 4px; }
+  .muted { color:var(--muted); } .small { font-size:12px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  button { font:inherit; color:var(--fg); background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:5px 14px; cursor:pointer; }
+  button[aria-pressed="true"], button[aria-selected="true"] { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  input { font:inherit; color:var(--fg); background:var(--chip); border:1px solid var(--line); border-radius:8px; padding:5px 10px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:18px 0 14px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+  .kpi, .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card { margin-top:16px; }
+  .kpi .lbl, .kpi .sub { font-size:12px; color:var(--muted); }
+  .kpi .big { font-size:28px; font-weight:650; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+  .head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+  .chart { height:320px; } .chart.low { height:220px; }
   .wrap { overflow-x:auto; }
   table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
-  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
-  th:nth-child(-n+3), td:nth-child(-n+3) { text-align:left; }
-  td:nth-child(2) { white-space:normal; min-width:220px; }
+  th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th { font-size:12px; font-weight:500; color:var(--muted); }
+  th:first-child, td:first-child { text-align:left; }
+  #all td:nth-child(2) { white-space:normal; min-width:220px; text-align:left; } #all th:nth-child(2) { text-align:left; }
+  tbody tr:hover { background:var(--chip); }
+  tr.click { cursor:pointer; }
+  .best { background:var(--hi); font-weight:650; }
+  .stale { opacity:.5; }
   .up { color:var(--up); } .down { color:var(--down); }
-  #q { width:min(100%, 320px); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; }
+  details > summary { cursor:pointer; font-weight:600; }
+  #q { width:min(100%, 320px); margin:12px 0 6px; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Giá vàng bạc Việt Nam</h1>
-  <div class="muted" id="status">Đang tải…</div>
-
-  <div class="controls" role="group" aria-label="Bộ lọc biểu đồ">
-    <div class="group"><span>Sản phẩm</span>
-      <select id="code" aria-label="Sản phẩm">
-        <option value="SJC_BAR">Vàng miếng SJC</option>
-        <option value="RING_9999">Nhẫn 9999</option>
-        <option value="JEWELRY_9999">Nữ trang 9999</option>
-        <option value="SILVER_BAR_999">Bạc 999 (1 lượng)</option>
-        <option value="SILVER_BAR_999_KG">Bạc 999 (1 kg, quy về lượng)</option>
-      </select>
+  <header>
+    <div><h1>Giá vàng bạc Việt Nam</h1><div class="muted small" id="status">Đang tải…</div></div>
+    <div class="chips" role="tablist">
+      <button role="tab" data-tab="today" aria-selected="true">Hôm nay</button>
+      <button role="tab" data-tab="history" aria-selected="false">Lịch sử</button>
     </div>
-    <div class="group"><span>Khoảng thời gian</span>
-      <div class="row" id="ranges">
-        <button data-days="7">7 ngày</button><button data-days="30">30 ngày</button>
-        <button data-days="90">90 ngày</button><button data-days="365">1 năm</button>
-        <input type="date" id="from" aria-label="Từ ngày"> – <input type="date" id="to" aria-label="Đến ngày">
-      </div>
+  </header>
+
+  <div class="bar"><div class="chips" id="codes" role="group" aria-label="Sản phẩm"></div>
+    <span class="muted small">Đơn vị: nghìn đồng/lượng</span></div>
+
+  <section id="today">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="head"><h2 id="cmpTitle"></h2><span class="muted small">Ô tô màu: mua vào cao nhất · bán ra thấp nhất</span></div>
+      <div class="wrap"><table><thead><tr><th>Đơn vị</th><th>Mua vào</th><th>Bán ra</th><th>Chênh mua–bán</th><th>So với hôm qua</th><th>Cập nhật</th></tr></thead>
+        <tbody id="cmp"></tbody></table></div>
     </div>
-    <div class="group"><span>Đơn vị bán</span><div class="row" id="sources"></div></div>
-  </div>
+    <div class="card"><div class="head"><h2>Diễn biến giá bán hôm nay</h2></div>
+      <div class="chart"><canvas id="todayChart" aria-label="Giá bán trong ngày theo đơn vị"></canvas></div></div>
+    <details class="card"><summary>Tất cả sản phẩm của mọi đơn vị</summary>
+      <input id="q" type="search" placeholder="Lọc theo đơn vị, tên, mã…" aria-label="Lọc bảng giá">
+      <div class="wrap"><table id="all">
+        <thead><tr><th>Đơn vị</th><th>Sản phẩm</th><th>Mua vào</th><th>Bán ra</th><th>Chênh</th><th>So với hôm qua</th><th>Cập nhật</th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+    </details>
+  </section>
 
-  <div class="grid">
-    <div class="card wide"><canvas id="price" aria-label="Biểu đồ giá mua vào và bán ra theo đơn vị bán"></canvas></div>
-    <div class="card"><canvas id="spread" aria-label="Biểu đồ chênh lệch mua vào bán ra"></canvas></div>
-    <div class="card"><canvas id="gap" aria-label="Biểu đồ chênh lệch trong nước so với thế giới"></canvas></div>
-  </div>
-
-  <h2>Giá mới nhất (VND/lượng)</h2>
-  <input id="q" type="search" placeholder="Lọc theo tên, mã…" aria-label="Lọc bảng giá">
-  <div class="wrap"><table>
-    <thead><tr><th>Nguồn</th><th>Sản phẩm</th><th>Mã</th><th>Mua</th><th>Bán</th><th>Chênh lệch</th><th>Δ bán so với hôm qua</th><th>Cập nhật</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table></div>
+  <section id="history" hidden>
+    <div class="card">
+      <div class="head"><h2 id="dayTitle"></h2>
+        <div class="chips"><button id="prev" aria-label="Ngày trước">◀</button><input type="date" id="day" aria-label="Chọn ngày"><button id="next" aria-label="Ngày sau">▶</button></div></div>
+      <div class="wrap"><table><thead><tr><th>Đơn vị</th><th>Mở cửa</th><th>Cao nhất</th><th>Thấp nhất</th><th>Đóng cửa</th><th>Thay đổi</th><th>Số lần đổi giá</th></tr></thead>
+        <tbody id="ohlc"></tbody></table></div>
+      <div class="chart"><canvas id="dayChart" aria-label="Giá bán trong ngày đã chọn"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Xu hướng giá bán</h2>
+        <div class="chips" id="ranges"><button data-days="7">7 ngày</button><button data-days="30">30 ngày</button><button data-days="90">90 ngày</button><button data-days="365">1 năm</button><button data-days="0">Tất cả</button></div></div>
+      <div class="chart"><canvas id="trend" aria-label="Giá bán theo đơn vị"></canvas></div>
+      <h3 id="gapTitle"></h3>
+      <div class="chart low"><canvas id="gap" aria-label="Chênh lệch trong nước so với thế giới"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Lịch sử theo ngày</h2><span class="muted small">Giá bán cuối ngày · bấm một dòng để xem biến động ngày đó</span></div>
+      <div class="wrap"><table><thead><tr><th>Ngày</th><th>Vàng miếng SJC</th><th>±</th><th>Nhẫn 9999</th><th>Bạc 999</th><th>Vàng thế giới</th><th>SJC − thế giới</th></tr></thead>
+        <tbody id="days"></tbody></table></div>
+    </div>
+  </section>
 </main>
 <script>
 // Publishable key (sb_publishable_...) được phép công khai: RLS chỉ cho đọc price_log, latest, daily.
 const SUPABASE_URL = "https://cpjvxemfpenicfkptbxw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zTyH6YyF--5Yx6ZJeG1SSA_W-QQBDGB";
 
-const SOURCES = { PHUQUY: "Phú Quý", DOJI: "DOJI", PNJ: "PNJ", ANCARAT: "Ancarat" };
-const COLORS = { PHUQUY: "#e6a700", DOJI: "#d32f2f", PNJ: "#1e88e5", ANCARAT: "#8e24aa" };
+const SOURCES = { SJC: "SJC", PHUQUY: "Phú Quý", DOJI: "DOJI", PNJ: "PNJ", BTMC: "Bảo Tín Minh Châu",
+  BTMH: "Bảo Tín Mạnh Hải", MIHONG: "Mi Hồng", NGOCTHAM: "Ngọc Thẩm", ANCARAT: "Ancarat", WORLD: "Thế giới" };
+const COLORS = { SJC: "#d84315", PHUQUY: "#e6a700", DOJI: "#c2185b", PNJ: "#1e88e5", BTMC: "#2e7d32",
+  BTMH: "#00897b", MIHONG: "#795548", NGOCTHAM: "#5e35b1", ANCARAT: "#8e24aa", WORLD: "#607d8b" };
+const PRODUCTS = { SJC_BAR: "Vàng miếng SJC", RING_9999: "Nhẫn 9999", JEWELRY_9999: "Nữ trang 9999",
+  SILVER_BAR_999: "Bạc 999 (1 lượng)", SILVER_BAR_999_KG: "Bạc 999 (1 kg)" };
+// Thẻ tóm tắt: [mã, nhãn, nguồn ưu tiên — giống DAILY_SERIES trong giavang/pipeline.py, mã giá thế giới]
+const KPIS = [["SJC_BAR", "Vàng miếng SJC", ["SJC", "PHUQUY", "DOJI", "PNJ"], "XAU_VND"],
+  ["RING_9999", "Nhẫn 9999", ["PHUQUY", "DOJI", "PNJ"], "XAU_VND"],
+  ["SILVER_BAR_999", "Bạc 999 (1 lượng)", ["PHUQUY", "DOJI", "ANCARAT"], "XAG_VND"],
+  ["XAU_VND", "Vàng thế giới quy đổi", ["WORLD"], null]];
 const SILVER = code => code.startsWith("SILVER");
 
-const fmt = n => n == null ? "" : Number(n).toLocaleString("vi-VN");
+const $ = id => document.getElementById(id);
+const k = n => n == null ? "–" : Math.round(n / 1000).toLocaleString("vi-VN");  // VND → nghìn đồng
+const signed = n => n == null ? "" : `<span class="${n > 0 ? "up" : n < 0 ? "down" : "muted"}">${n > 0 ? "+" : ""}${k(n)}</span>`;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const iso = d => d.toISOString().slice(0, 10);
+const vnToday = () => iso(new Date(Date.now() + 7 * 36e5));  // ngày theo giờ VN
+const addDays = (day, n) => iso(new Date(Date.parse(day) + n * 864e5));
+const dmy = day => day.split("-").reverse().join("/");
+const hhmm = s => String(s ?? "").replace("T", " ").slice(0, 16);
+// "2026-12-01T09:54:00" là giờ VN → mốc thời gian tuyệt đối
+const ts = s => Date.parse(String(s).slice(0, 19) + "+07:00");
+const name = s => `<span class="dot" style="background:${COLORS[s] ?? "#888"}"></span>${esc(SOURCES[s] ?? s)}`;
 
 async function api(path) {
   // PostgREST trả tối đa 1000 dòng/lần → lấy theo trang
@@ -95,114 +139,178 @@ async function api(path) {
   }
 }
 
-const state = { code: "SJC_BAR", from: "", to: "", sources: new Set(Object.keys(SOURCES)), latest: [] };
+const state = { tab: "today", code: "SJC_BAR", day: vnToday(), days: 90, latest: [] };
 const charts = {};
 
-function lineChart(id, title, datasets, stepped, xmin, xmax) {
+function lineChart(id, datasets, { stepped = true, xmin, xmax, ticks = "day" } = {}) {
   charts[id]?.destroy();
-  charts[id] = new Chart(document.getElementById(id), {
+  const css = getComputedStyle(document.body), muted = css.getPropertyValue("--muted"), grid = css.getPropertyValue("--line");
+  const tick = { time: { hour: "2-digit", minute: "2-digit" }, day: { day: "2-digit", month: "2-digit" },
+                 month: { month: "2-digit", year: "numeric" } }[ticks];
+  charts[id] = new Chart($(id), {
     type: "line",
     data: { datasets },
     options: {
       maintainAspectRatio: false, parsing: false, normalized: true, animation: false,
       interaction: { mode: "nearest", intersect: false },
-      plugins: { title: { display: true, text: title },
-                 tooltip: { callbacks: { title: i => new Date(i[0].parsed.x).toLocaleString("vi-VN"),
-                                         label: i => `${i.dataset.label}: ${fmt(i.parsed.y)}` } } },
-      elements: { line: { stepped }, point: { radius: 0, hitRadius: 6 } },
-      scales: { x: { type: "linear", min: xmin, max: xmax,
-                     ticks: { maxTicksLimit: 8, callback: v => new Date(v).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) } },
-                y: { ticks: { callback: v => fmt(v) } } },
+      plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, color: muted } },
+                 tooltip: { callbacks: { title: i => new Date(i[0].parsed.x).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
+                                         label: i => `${i.dataset.label}: ${k(i.parsed.y)}` } } },
+      elements: { line: { stepped, borderWidth: 2 }, point: { radius: 0, hitRadius: 6 } },
+      scales: { x: { type: "linear", min: xmin, max: xmax, grid: { color: grid },
+                     ticks: { color: muted, maxTicksLimit: 8,
+                              callback: v => new Date(v).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", ...tick }) } },
+                y: { grid: { color: grid }, ticks: { color: muted, callback: v => k(v) } } },
     },
   });
 }
+const line = (s, data) => ({ label: SOURCES[s] ?? s, data, borderColor: COLORS[s] ?? "#888", backgroundColor: COLORS[s] ?? "#888" });
 
-// "2026-12-01T09:54:00" là giờ VN → mốc thời gian tuyệt đối
-const ts = s => Date.parse(String(s).slice(0, 19) + "+07:00");
+// Mỗi nguồn một dòng (mới nhất) cho một mã sản phẩm
+function latestFor(code) {
+  const by = {};
+  for (const r of state.latest)
+    if (r.product_code === code && !(by[r.source]?.fetched_at > r.fetched_at)) by[r.source] = r;
+  return by;
+}
+const fresh = r => String(r.fetched_at).slice(0, 10) === vnToday();
 
-async function draw() {
-  const { code, from, to } = state;
-  const range = `&fetched_at=gte.${from}&fetched_at=lt.${iso(new Date(Date.parse(to) + 864e5))}`;
-  document.getElementById("status").textContent = "Đang tải…";
-  const [rows, daily] = await Promise.all([
-    api(`price_log?select=fetched_at,source,buy_price,sell_price&product_code=eq.${code}${range}&order=fetched_at`),
-    api(`daily?select=date,${SILVER(code) ? "gap_silver" : "gap_gold"}&date=gte.${from}&date=lte.${to}&order=date`),
-  ]);
-  const start = ts(from + "T00:00:00"), end = Math.min(Date.now(), ts(to + "T00:00:00") + 864e5);
-  const sell = {}, buy = {}, spread = {};
+function renderKpis() {
+  $("kpis").innerHTML = KPIS.map(([code, label, srcs, world]) => {
+    const by = latestFor(code);
+    const s = srcs.find(s => by[s]?.sell_price != null && fresh(by[s])) ?? srcs.find(s => by[s]?.sell_price != null);
+    const r = by[s];
+    if (!r) return `<div class="kpi"><div class="lbl">${label}</div><div class="big">–</div></div>`;
+    const w = world && Object.values(latestFor(world))[0];
+    const pct = r.change_sell_pct == null ? "" : ` (${(r.change_sell_pct * 100).toFixed(2)}%)`;
+    return `<div class="kpi"><div class="lbl">${label} · ${esc(SOURCES[s] ?? s)}</div>
+      <div class="big">${k(r.sell_price)}</div>
+      <div class="sub">${code === "XAU_VND" ? "Giá spot × tỷ giá bán USD Vietcombank" : `Mua vào ${k(r.buy_price)}`}</div>
+      <div class="sub">So với hôm qua ${signed(r.change_sell) || "–"}${pct}</div>
+      ${w ? `<div class="sub">Chênh thế giới ${signed(r.sell_price - w.sell_price)}</div>` : ""}</div>`;
+  }).join("");
+}
+
+function renderCompare() {
+  $("cmpTitle").textContent = `${PRODUCTS[state.code]}: so sánh các đơn vị`;
+  const rows = Object.values(latestFor(state.code)).sort((a, b) => (a.sell_price ?? Infinity) - (b.sell_price ?? Infinity));
+  const live = rows.filter(fresh);
+  const maxBuy = Math.max(...live.map(r => r.buy_price ?? -Infinity)), minSell = Math.min(...live.map(r => r.sell_price ?? Infinity));
+  $("cmp").innerHTML = rows.map(r => {
+    const cur = fresh(r);
+    return `<tr class="${cur ? "" : "stale"}" title="${esc(r.product_raw)}"><td>${name(r.source)}</td>
+      <td class="${cur && r.buy_price === maxBuy ? "best" : ""}">${k(r.buy_price)}</td>
+      <td class="${cur && r.sell_price === minSell ? "best" : ""}">${k(r.sell_price)}</td>
+      <td>${k(r.spread)}</td><td>${signed(r.change_sell)}</td>
+      <td class="muted">${esc(hhmm(r.price_updated_at || r.fetched_at))}${cur ? "" : " (cũ)"}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted">Chưa có dữ liệu.</td></tr>`;
+}
+
+function renderAll() {
+  const q = $("q").value.trim().toLowerCase();
+  $("rows").innerHTML = state.latest
+    .filter(r => !q || [SOURCES[r.source], r.source, r.product_raw, r.product_code].join(" ").toLowerCase().includes(q))
+    .map(r => `<tr><td>${name(r.source)}</td><td>${esc(r.product_raw)}</td><td>${k(r.buy_price)}</td><td>${k(r.sell_price)}</td>
+      <td>${k(r.spread)}</td><td>${signed(r.change_sell)}</td><td class="muted">${esc(hhmm(r.fetched_at))}</td></tr>`).join("");
+}
+
+// Giá bán trong một ngày của sản phẩm đang chọn: vẽ biểu đồ, trả về mở/cao/thấp/đóng theo nguồn.
+// Giá mở cửa = giá gần nhất trước ngày đó (price_log chỉ ghi khi giá đổi).
+async function drawDay(chartId, day) {
+  const rows = await api(`price_log?select=fetched_at,source,sell_price&product_code=eq.${state.code}` +
+    `&fetched_at=gte.${addDays(day, -30)}&fetched_at=lt.${addDays(day, 1)}&order=fetched_at`);
+  const per = {};
   for (const r of rows) {
-    if (!state.sources.has(r.source)) continue;
-    const x = ts(r.fetched_at);
-    if (r.sell_price != null) (sell[r.source] ??= []).push({ x, y: r.sell_price });
-    if (r.buy_price != null) (buy[r.source] ??= []).push({ x, y: r.buy_price });
-    if (r.sell_price != null && r.buy_price != null) (spread[r.source] ??= []).push({ x, y: r.sell_price - r.buy_price });
+    if (r.sell_price == null) continue;
+    const p = per[r.source] ??= { open: null, pts: [] };
+    if (String(r.fetched_at).slice(0, 10) < day) p.open = r.sell_price;
+    else p.pts.push({ x: ts(r.fetched_at), y: r.sell_price });
   }
-  // price_log chỉ ghi khi giá đổi → kéo bậc cuối tới hiện tại để thấy giá đang áp dụng
-  for (const group of [sell, buy, spread])
-    for (const pts of Object.values(group)) pts.push({ x: end, y: pts[pts.length - 1].y });
-  const line = (s, data, suffix, dashed) => ({ label: `${SOURCES[s] ?? s}${suffix}`, data, borderColor: COLORS[s],
-    backgroundColor: COLORS[s], borderDash: dashed ? [6, 4] : [], borderWidth: 2 });
-  const label = document.getElementById("code").selectedOptions[0].text;
-  lineChart("price", `${label}: giá bán ra (nét liền) và mua vào (nét đứt), VND/lượng`,
-    Object.keys(SOURCES).flatMap(s => [sell[s] && line(s, sell[s], " – bán", false), buy[s] && line(s, buy[s], " – mua", true)])
-      .filter(Boolean), true, start, end);
-  lineChart("spread", `${label}: chênh lệch bán ra − mua vào (VND/lượng)`,
-    Object.keys(SOURCES).filter(s => spread[s]).map(s => line(s, spread[s], "", false)), true, start, end);
-  const gapCol = SILVER(code) ? "gap_silver" : "gap_gold";
-  lineChart("gap", `Chênh lệch ${SILVER(code) ? "bạc 999" : "vàng miếng SJC"} − thế giới (VND/lượng, cuối ngày)`,
-    [{ label: "Chênh lệch", data: daily.filter(d => d[gapCol] != null).map(d => ({ x: ts(d.date + "T17:00:00"), y: d[gapCol] })),
-       borderColor: "#26a69a", backgroundColor: "#26a69a", borderWidth: 2, pointRadius: 2 }], false, start, end);
-  const last = state.latest.map(r => r.fetched_at).sort().pop();
-  document.getElementById("status").textContent =
-    `Lần cào gần nhất: ${String(last ?? "chưa có").replace("T", " ").slice(0, 16)} (giờ VN) · ${rows.length} lần đổi giá trong khoảng đã chọn`;
+  const start = ts(day + "T07:00:00");
+  const end = Math.max(Math.min(Date.now(), ts(day + "T19:00:00")), start + 36e5,
+                       ...Object.values(per).flatMap(p => p.pts.map(q => q.x)));
+  const stats = [], datasets = [];
+  for (const [s, p] of Object.entries(per)) {
+    const ys = p.pts.map(q => q.y), open = p.open ?? ys[0], close = ys.length ? ys.at(-1) : open;
+    let prev = open, n = 0;
+    for (const y of ys) { if (y !== prev) n++; prev = y; }
+    stats.push({ s, open, close, hi: Math.max(open, ...ys), lo: Math.min(open, ...ys), n });
+    datasets.push(line(s, [{ x: start, y: open }, ...p.pts.map(q => ({ x: Math.max(q.x, start), y: q.y })), { x: end, y: close }]));
+  }
+  lineChart(chartId, datasets, { xmin: start, xmax: end, ticks: "time" });
+  return stats.sort((a, b) => a.close - b.close);
 }
 
-function renderTable() {
-  const q = document.getElementById("q").value.trim().toLowerCase();
-  document.getElementById("rows").innerHTML = state.latest
-    .filter(r => r.source === "WORLD" || state.sources.has(r.source))
-    .filter(r => !q || [r.source, r.product_raw, r.product_code].join(" ").toLowerCase().includes(q))
-    .map(r => {
-      const cls = r.change_sell > 0 ? "up" : r.change_sell < 0 ? "down" : "";
-      const pct = r.change_sell_pct == null ? "" : ` (${(r.change_sell_pct * 100).toFixed(2)}%)`;
-      return `<tr><td>${esc(SOURCES[r.source] ?? r.source)}</td><td>${esc(r.product_raw)}</td><td>${esc(r.product_code)}</td>
-        <td>${fmt(r.buy_price)}</td><td>${fmt(r.sell_price)}</td><td>${fmt(r.spread)}</td>
-        <td class="${cls}">${r.change_sell == null ? "" : (r.change_sell > 0 ? "+" : "") + fmt(r.change_sell) + pct}</td>
-        <td>${esc(String(r.fetched_at ?? "").replace("T", " ").slice(0, 16))}</td></tr>`;
-    }).join("");
+async function drawHistoryDay() {
+  $("day").value = state.day;
+  $("next").disabled = state.day >= vnToday();
+  $("dayTitle").textContent = `Biến động ngày ${dmy(state.day)} · ${PRODUCTS[state.code]}`;
+  const stats = await drawDay("dayChart", state.day);
+  $("ohlc").innerHTML = stats.map(x => `<tr><td>${name(x.s)}</td><td>${k(x.open)}</td><td>${k(x.hi)}</td><td>${k(x.lo)}</td>
+    <td><b>${k(x.close)}</b></td><td>${signed(x.close - x.open)}</td><td>${x.n}</td></tr>`).join("")
+    || `<tr><td colspan="7" class="muted">Chưa có dữ liệu cho ngày này.</td></tr>`;
 }
 
-function setRange(days) {
-  const now = new Date(Date.now() + 7 * 36e5);  // ngày theo giờ VN
-  state.to = iso(now);
-  state.from = iso(new Date(now - (days - 1) * 864e5));
-  document.getElementById("from").value = state.from;
-  document.getElementById("to").value = state.to;
-  for (const b of document.querySelectorAll("#ranges button")) b.setAttribute("aria-pressed", b.dataset.days == days);
+async function drawTrend() {
+  for (const b of $("ranges").children) b.setAttribute("aria-pressed", +b.dataset.days === state.days);
+  const to = vnToday(), from = state.days ? addDays(to, -(state.days - 1)) : "2000-01-01";
+  const gapCol = SILVER(state.code) ? "gap_silver" : "gap_gold";
+  const [rows, daily] = await Promise.all([
+    api(`price_log?select=fetched_at,source,sell_price&product_code=eq.${state.code}&fetched_at=gte.${from}&order=fetched_at`),
+    api(`daily?select=*&date=gte.${from}&order=date`),
+  ]);
+  const sell = {};
+  for (const r of rows) if (r.sell_price != null) (sell[r.source] ??= []).push({ x: ts(r.fetched_at), y: r.sell_price });
+  const end = Date.now();
+  for (const pts of Object.values(sell)) pts.push({ x: end, y: pts.at(-1).y });  // kéo bậc cuối tới hiện tại
+  const xmin = state.days ? ts(from + "T00:00:00") : undefined, ticks = state.days && state.days <= 365 ? "day" : "month";
+  lineChart("trend", Object.entries(sell).map(([s, pts]) => line(s, pts)), { xmin, xmax: end, ticks });
+  $("gapTitle").textContent = `Chênh lệch ${SILVER(state.code) ? "bạc 999" : "vàng miếng SJC"} − thế giới (cuối ngày)`;
+  lineChart("gap", [{ label: "Chênh lệch", data: daily.filter(d => d[gapCol] != null).map(d => ({ x: ts(d.date + "T17:00:00"), y: d[gapCol] })),
+    borderColor: "#26a69a", backgroundColor: "#26a69a" }], { stepped: false, xmin, xmax: end, ticks });
+  $("days").innerHTML = daily.map((d, i) => [d, d.sjc_bar != null && daily[i - 1]?.sjc_bar != null ? d.sjc_bar - daily[i - 1].sjc_bar : null])
+    .reverse().map(([d, ch]) => `<tr class="click" data-day="${d.date}"><td>${dmy(d.date)}</td><td><b>${k(d.sjc_bar)}</b></td><td>${signed(ch)}</td>
+      <td>${k(d.ring_9999)}</td><td>${k(d.silver_999)}</td><td>${k(d.xau_vnd)}</td><td>${signed(d.gap_gold)}</td></tr>`).join("");
 }
 
-const redraw = () => draw().catch(e => { document.getElementById("status").textContent = "Lỗi tải dữ liệu: " + e.message; });
+const run = p => p.catch(e => { $("status").textContent = "Lỗi tải dữ liệu: " + e.message; });
 
-document.getElementById("sources").innerHTML = Object.entries(SOURCES).map(([k, v]) =>
-  `<label class="chk"><input type="checkbox" value="${k}" checked><span style="color:${COLORS[k]}">■</span>${v}</label>`).join("");
-document.getElementById("sources").addEventListener("change", e => {
-  e.target.checked ? state.sources.add(e.target.value) : state.sources.delete(e.target.value);
-  renderTable(); redraw();
+function refresh() {
+  for (const b of $("codes").children) b.setAttribute("aria-pressed", b.dataset.code === state.code);
+  if (state.tab === "today") { renderKpis(); renderCompare(); run(drawDay("todayChart", vnToday())); }
+  else { run(drawHistoryDay()); run(drawTrend()); }
+}
+
+$("codes").innerHTML = Object.entries(PRODUCTS).map(([c, l]) => `<button data-code="${c}">${l}</button>`).join("");
+$("codes").addEventListener("click", e => { if (e.target.dataset.code) { state.code = e.target.dataset.code; refresh(); } });
+for (const b of document.querySelectorAll("[role=tab]")) b.addEventListener("click", () => {
+  state.tab = b.dataset.tab;
+  for (const t of document.querySelectorAll("[role=tab]")) t.setAttribute("aria-selected", t === b);
+  $("today").hidden = state.tab !== "today";
+  $("history").hidden = state.tab !== "history";
+  refresh();  // vẽ sau khi hiện: Chart.js cần kích thước thật của canvas
 });
-document.getElementById("code").addEventListener("change", e => { state.code = e.target.value; redraw(); });
-document.getElementById("ranges").addEventListener("click", e => { if (e.target.dataset.days) { setRange(+e.target.dataset.days); redraw(); } });
-for (const id of ["from", "to"]) document.getElementById(id).addEventListener("change", e => {
-  state[id] = e.target.value;
-  for (const b of document.querySelectorAll("#ranges button")) b.setAttribute("aria-pressed", false);
-  if (state.from && state.to) redraw();
+const setDay = day => { state.day = day > vnToday() ? vnToday() : day; run(drawHistoryDay()); };
+$("day").max = vnToday();
+$("day").addEventListener("change", e => e.target.value && setDay(e.target.value));
+$("prev").addEventListener("click", () => setDay(addDays(state.day, -1)));
+$("next").addEventListener("click", () => setDay(addDays(state.day, 1)));
+$("ranges").addEventListener("click", e => { if (e.target.dataset.days) { state.days = +e.target.dataset.days; run(drawTrend()); } });
+$("days").addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-day]");
+  if (tr) { setDay(tr.dataset.day); $("dayTitle").scrollIntoView({ behavior: "smooth", block: "center" }); }
 });
-document.getElementById("q").addEventListener("input", renderTable);
+$("q").addEventListener("input", renderAll);
 
-setRange(90);
-api("latest?select=*&order=product_code.asc.nullslast,source,product_raw")
+run(api("latest?select=*&order=product_code.asc.nullslast,source,product_raw").then(rows => {
   // mã trống lưu là "" chứ không phải null → tự xếp sản phẩm đã có mã lên trước
-  .then(rows => { state.latest = rows.sort((a, b) => !a.product_code - !b.product_code); renderTable(); return draw(); })
-  .catch(e => { document.getElementById("status").textContent = "Lỗi tải dữ liệu: " + e.message; });
+  state.latest = rows.sort((a, b) => !a.product_code - !b.product_code);
+  const last = rows.map(r => r.fetched_at).sort().pop();
+  $("status").textContent = `Cập nhật lần cuối: ${hhmm(last) || "chưa có"} (giờ VN) · 30 phút/lần, 08:00–18:00 · ` +
+    "SJC, BTMC, BTMH, Mi Hồng, Ngọc Thẩm lấy qua giavang.org";
+  renderAll();
+  refresh();
+}));
 </script>
 </body>
 </html>

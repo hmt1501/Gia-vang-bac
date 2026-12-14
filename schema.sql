@@ -103,5 +103,18 @@ insert into mapping (source, product_raw, product_code) values
   ('WORLD', 'XAG spot × VCB USD sell', 'XAG_VND'),
   ('PHUQUY', 'Bạc thỏi Phú Quý 999 (1Kilo, 10 lượng, 5 lượng, 1 lượng)', 'SILVER_BAR_999'),
   ('WORLD', 'XAU COMEX futures (GC=F) × VCB USD sell, lịch sử', 'XAU_VND'),
-  ('WORLD', 'XAG COMEX futures (SI=F) × VCB USD sell, lịch sử', 'XAG_VND')
+  ('WORLD', 'XAG COMEX futures (SI=F) × VCB USD sell, lịch sử', 'XAG_VND'),
+  -- giavang.org
+  ('SJC', 'Vàng SJC 1L, 10L, 1KG | Hồ Chí Minh', 'SJC_BAR'),
+  ('SJC', 'Vàng nhẫn SJC 99,99% 1 chỉ, 2 chỉ, 5 chỉ | Hồ Chí Minh', 'RING_9999'),
+  ('SJC', 'Nữ trang 99,99% | Hồ Chí Minh', 'JEWELRY_9999'),
+  ('BTMC', 'Vàng miếng 999.9 (24k) | Vàng SJC', 'SJC_BAR'),
+  ('BTMC', 'Nhẫn tròn trơn 999.9 (24k) | VRTL', 'RING_9999'),
+  ('BTMC', 'Trang sức bằng Vàng Rồng Thăng Long 999.9 (24k) | Vàng BTMC', 'JEWELRY_9999'),
+  ('BTMH', 'Vàng miếng SJC (Cty CP BTMH)', 'SJC_BAR'),
+  ('BTMH', 'Nhẫn tròn 999.9 BTMH', 'RING_9999'),
+  ('BTMH', 'Vàng trang sức 24K (999.9)', 'JEWELRY_9999'),
+  ('MIHONG', 'Vàng miếng SJC', 'SJC_BAR'),
+  ('NGOCTHAM', 'Vàng miếng SJC', 'SJC_BAR'),
+  ('NGOCTHAM', 'Nhẫn 999.9', 'RING_9999')
 on conflict do nothing;

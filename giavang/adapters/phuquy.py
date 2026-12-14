@@ -19,16 +19,18 @@ def fetch():
 
 def parse_gold(page, fetched_at=None, silver=False):
     """silver=True: giữ cả dòng bạc (VNĐ/chỉ) — dùng cho trang lịch sử /XemLai, nơi không có trang bạc riêng."""
-    if "VNĐ/Chỉ" not in page:
+    if "vnđ/chỉ" not in page.lower():
         raise ValueError("Phú Quý vàng: không thấy đơn vị 'VNĐ/Chỉ', trang đã đổi định dạng")
-    m = re.search(r"cập nhật lần cuối lúc (\d{1,2}:\d{2}) (\d{1,2}/\d{1,2}/\d{4})", page)
+    # Trang cũ: "cập nhật lần cuối lúc 16:31 30/11/2026"; trang mới (12/2026): "Cập nhật lúc 10:26 · 14/12/2026"
+    m = re.search(r"(?:cập nhật lần cuối lúc|Cập nhật lúc) (\d{1,2}:\d{2})(?: ·)? (\d{1,2}/\d{1,2}/\d{4})", page)
     updated = vn_datetime(m.group(2), m.group(1)) if m else ""
     out = []
     for cells in table_rows(page):
         is_silver = "bạc" in cells[0].lower()
         if len(cells) != 3 or (is_silver and not silver):  # bạc hằng ngày lấy ở trang riêng, có cột đơn vị
             continue
-        buy, sell = parse_vn_number(cells[1]), parse_vn_number(cells[2])
+        # Trang mới in 2 số mỗi ô ("13,200,000 13,200" = VNĐ và nghìn đ) → lấy số đầu
+        buy, sell = (parse_vn_number((c.split() or [""])[0]) for c in cells[1:])
         if buy is None and sell is None:
             continue
         out.append(record(SOURCE, cells[0], "silver" if is_silver else "gold",

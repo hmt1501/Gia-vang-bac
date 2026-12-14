@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bảng Giá Vàng | Phú Quý</title>
+    <meta name="description" content="Cập nhật giá vàng miếng SJC, nhẫn tròn Phú Quý 999.9, vàng trang sức và bạc tại Tập đoàn Vàng bạc Đá quý Phú Quý." />
+    <meta name="theme-color" content="#8E1A28" />
+    <link rel="stylesheet" href="/Content/gold_price/library/bootstrap.min.css?v=7-uXV3V3VcQbDgTvPFaRUJFs7ATFC9Pe_Pc4LKUU9k4" />
+    <link rel="stylesheet" href="/Content/gold_price/brand.css?v=6ykqzyKdhTJb1obOAHQfjolYJbSKx0621Xe3ODfYL8M" />
+    <link rel="stylesheet" href="/Content/gold_price/style.css?v=atcdXM9-fglYGBLSt94Nca9MP1WGcd_X78ON3V40fZ8" />
+    <link rel="stylesheet" href="/Content/gold_price/btn.css?v=4LvdUopHfGXCrxjX0KujGhRjt-PkbcyqvCdMJ8FSllk" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/publics/images/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/publics/images/favicon-512.png" />
+    <link rel="apple-touch-icon" href="/publics/images/favicon-180.png" />
+    <meta name="author" content="Phu Quy IT Department" />
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Cập nhật ngay Giá Vàng Tại Phú Quý!">
+    <meta property="og:description" content="Cập nhật ngay Giá Vàng Tại Phú Quý!" />
+    <meta property="og:image" content="https://phuquygroup.vn/publics/images/thumbnail.jpg" />
+    <meta property="og:url" content="https://phuquygroup.vn/">
+    <meta property="og:site_name" content="Phú Quý Group">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.15.3/dist/sweetalert2.min.css"
+          integrity="sha384-XZkKDcrfJlcbmSYIUFpZTwVwC9ay+Ssm7CyKaPpqEHoHBQ05fGvh26K6NlaFsqht" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" />
+    
+</head>
+
+
+<body>
+
+    <div>
+        <img src="/publics/images/float_button.png"
+             class="floating-button visible"
+             data-action="toggle-contact" alt="" />
+        <!-- Floating Contact Wrapper -->
+        <div class="floating-wrapper">
+
+            <!-- Main FAB -->
+            <button type="button"
+                    class="floating-button visible"
+                    data-action="toggle-contact" aria-label="Liên hệ">
+                <img src="/publics/images/float_button.png" alt="Liên hệ" />
+            </button>
+
+            <!-- Expanded list -->
+            <div class="expanded-buttons">
+
+                <!-- Call pills -->
+                <a href="tel:0949693030" class="call-pill">
+                    <span class="call-text">329 Cầu Giấy</span>
+                    <span class="call-icon">
+                        <i class="fa-solid fa-phone"></i>
+                    </span>
+                </a>
+
+                <a href="tel:0904891213" class="call-pill">
+                    <span class="call-text">30 Trần Nhân Tông</span>
+                    <span class="call-icon">
+                        <i class="fa-solid fa-phone"></i>
+                    </span>
+                </a>
+
+                <a href="tel:0912883030" class="call-pill">
+                    <span class="call-text">51–53 Quang Trung</span>
+                    <span class="call-icon">
+                        <i class="fa-solid fa-phone"></i>
+                    </span>
+                </a>
+
+                <a href="tel:0984683030" class="call-pill">
+                    <span class="call-text">193B Nam Kỳ Khởi Nghĩa</span>
+                    <span class="call-icon">
+                        <i class="fa-solid fa-phone"></i>
+                    </span>
+                </a>
+
+                <a href="https://zalo.me/vangphuquy" class="social-btn" target="_blank" rel="noopener noreferrer">
+                    <img src="/publics/images/zola.png" alt="Zalo" />
+                </a>
+
+                <a href="https://m.me/phuquygroup.vn" class="social-btn" target="_blank" rel="noopener noreferrer">
+                    <img src="/publics/images/messenger.png" alt="Messenger" />
+                </a>
+
+                <!-- Close -->
+                <button type="button" class="social-btn" data-action="close-contact" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__brand" href="https://phuquy.com.vn" aria-label="Phú Quý - trang chủ">
+                <img src="/publics/images/logo-phuquy-gold.png" alt="Phú Quý" width="1200" height="227" />
+            </a>
+            <div class="site-header__desc">
+                <p class="site-header__tagline">Trung tâm giao dịch vàng miếng được Ngân hàng Nhà nước cấp phép</p>
+                <p class="site-header__hotline">
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                    Hotline <a href="tel:1800599995">1800 599 995</a>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <div class="content-section">
+        <section class="price-board" aria-labelledby="pb-title">
+    <header class="pb-head">
+        <div>
+            <h1 id="pb-title" class="pb-title">Giá vàng hôm nay</h1>
+            <p id="lastupdate" class="pb-updated" aria-live="polite">
+                <span class="pb-dot" aria-hidden="true"></span>
+                <span class="pb-updated-text">Cập nhật lúc 10:26 · 14/12/2026</span>
+            </p>
+        </div>
+        <div class="pb-history">
+            <label for="datePicker" class="pb-history-label">Xem giá ngày khác</label>
+            <div class="pb-history-row">
+                <input type="date" id="datePicker" class="form-control pb-date" max="2026-12-14" />
+                <button type="button" id="viewHistoryBtn" class="custom-btn" data-url="/XemLai">Xem</button>
+            </div>
+        </div>
+    </header>
+
+    <div id="priceList" class="pb-table-wrap">
+    <table class="pb-table">
+        <caption class="visually-hidden">Giá mua vào và bán ra, đơn vị đồng trên một chỉ</caption>
+        <thead>
+            <tr>
+                <th scope="col" class="pb-col-name">Sản phẩm</th>
+                <th scope="col" class="pb-col-price">
+                    Mua vào
+                    <span class="pb-col-unit"><span class="pb-full">VNĐ/chỉ</span><span class="pb-short">nghìn đ/chỉ</span></span>
+                </th>
+                <th scope="col" class="pb-col-price">
+                    Bán ra
+                    <span class="pb-col-unit"><span class="pb-full">VNĐ/chỉ</span><span class="pb-short">nghìn đ/chỉ</span></span>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <th scope="row" class="pb-name">Nhẫn tròn Phú Quý 999.9</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">13,200,000</span><span class="pb-short">13,200</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-full">13,550,000</span><span class="pb-short">13,550</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="pb-name">Vàng miếng SJC</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">13,200,000</span><span class="pb-short">13,200</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-full">13,600,000</span><span class="pb-short">13,600</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="pb-name">Vàng trang sức 999.9</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">12,900,000</span><span class="pb-short">12,900</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-full">13,400,000</span><span class="pb-short">13,400</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="pb-name">Vàng trang sức 98</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">12,642,000</span><span class="pb-short">12,642</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-full">13,132,000</span><span class="pb-short">13,132</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="pb-name">Vàng trang sức 99</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">12,771,000</span><span class="pb-short">12,771</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-full">13,266,000</span><span class="pb-short">13,266</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="pb-name">Vàng trang sức 999</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">12,890,000</span><span class="pb-short">12,890</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-full">13,390,000</span><span class="pb-short">13,390</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="pb-name">Thần tài Phú Quý 1 chỉ (999.9)</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">13,200,000</span><span class="pb-short">13,200</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-full">13,550,000</span><span class="pb-short">13,550</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="pb-name">Vàng 999.9 phi SJC</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">11,800,000</span><span class="pb-short">11,800</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-na" aria-label="Không bán ra">—</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="pb-name">Vàng 999.0  phi SJC</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">11,750,000</span><span class="pb-short">11,750</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-na" aria-label="Không bán ra">—</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="pb-name">Phú quý 1 lượng 99.9</th>
+                        <td class="pb-price pb-buy">
+                            <span class="pb-full">13,190,000</span><span class="pb-short">13,190</span>
+                        </td>
+                        <td class="pb-price pb-sell">
+                                <span class="pb-full">13,540,000</span><span class="pb-short">13,540</span>
+                        </td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+<p class="pb-unit">Giá đã bao gồm thuế GTGT. <span class="pb-short">Đơn vị: nghìn đồng/chỉ.</span></p>
+<ul class="pb-notes">
+    <li>Thần tài Phú Quý 999.9 có định lượng 0,5 chỉ - 1 chỉ - 1 lượng</li>
+    <li>Nhẫn tròn trơn Phú Quý có định lượng 0,5 chỉ - 1 chỉ - 2 chỉ - 3 chỉ - 5 chỉ</li>
+</ul>
+
+</section>
+
+    </div>
+    <div class="container-fluid p-0 main-small">
+        <div class="store_system text-center mb-3">
+            <h3>Hệ thống cửa hàng</h3>
+            <div class="shop-list">
+                    <div class="shop-item">
+                        <div class="address">Số 30 Trần Nhân Tông, Phường Hai Bà Trưng, TP Hà Nội, Việt Nam</div>
+                        <div class="phone">
+                            Liên hệ:
+                            <a href="tel:0904891213">0904891213</a>
+                        </div>
+                    </div>
+                    <div class="shop-item">
+                        <div class="address">329 Đường Cầu Giấy, Phường Cầu Giấy, TP Hà Nội, Việt Nam</div>
+                        <div class="phone">
+                            Liên hệ:
+                            <a href="tel:0949693030">0949693030</a>
+                        </div>
+                    </div>
+                    <div class="shop-item">
+                        <div class="address">Số 51-53 Đường Quang Trung, Phường Hà Đông, TP Hà Nội, Việt Nam</div>
+                        <div class="phone">
+                            Liên hệ:
+                            <a href="tel:0912883030">0912883030</a>
+                        </div>
+                    </div>
+                    <div class="shop-item">
+                        <div class="address">193B Nam Kỳ Khởi Nghĩa, Phường Xuân Hòa, TP.Hồ Chí Minh, Việt Nam</div>
+                        <div class="phone">
+                            Liên hệ:
+                            <a href="tel:0984683030">0984683030</a>
+                        </div>
+                    </div>
+                    <div class="shop-item">
+                        <div class="address">Số 167 Trần Não, Khu phố 10, P.An Khánh, TP HCM</div>
+                        <div class="phone">
+                            Liên hệ:
+                            <a href="tel:0964693030">0964693030</a>
+                        </div>
+                    </div>
+            </div>
+            <h3>KẾT NỐI VỚI CHÚNG TÔI</h3>
+            <div class="d-flex justify-content-center">
+                <a class="connect-link me-2" href="https://www.facebook.com/profile.php?id=61555539582901" target="_blank" rel="noopener noreferrer">
+                    <img src="/publics/images/5365678_fb_facebook_facebook logo_icon.png"
+                         class="bg-light" alt="Facebook Tập đoàn Vàng bạc Phú Quý" />
+                </a>
+                <a class="connect-link" href="https://zalo.me/vangphuquy" target="_blank" rel="noopener noreferrer">
+                    <img class="bg-light"
+                         style="border-radius: 5px"
+                         src="/publics/images/7044033_zalo_icon.png" alt="Zalo Phú Quý" />
+                </a>
+            </div>
+        </div>
+        <section class="license-banner" aria-label="Giấy phép kinh doanh vàng miếng">
+    <span class="license-banner__mark" aria-hidden="true"></span>
+    <p class="license-banner__title">Trung tâm giao dịch vàng miếng được Ngân hàng Nhà nước cấp phép</p>
+    <p class="license-banner__sub">Theo quyết định số 17/GP - Ngân hàng Nhà nước ký ngày 08/01/2013</p>
+</section>
+
+        <div class="tks-section position-relative" style="line-height: normal">
+            <a href="#show" class="show" id="show"><b>Xem thêm</b></a>
+
+            <div class="panel">
+                <h3 class="text-center pt-1">TẬP ĐOÀN VÀNG BẠC ĐÁ QUÝ PHÚ QUÝ</h3>
+
+                <p>
+                    Được thành lập từ năm 2003, Phú Quý đã trải qua hơn hai thập kỷ hình thành và phát triển mạnh mẽ để trở thành một trong những thương hiệu uy tín trên thị trường vàng bạc đá quý Việt Nam.
+                    Với nền tảng vững chắc, định hướng phát triển bền vững và sự tin tưởng của nhiều thế hệ khách hàng, Phú Quý từng bước khẳng định vị thế của mình bằng chất lượng sản phẩm, uy tín thương hiệu và tinh thần không ngừng đổi mới.
+                </p>
+
+                <p>
+                    Phú Quý tự hào là Trung tâm giao dịch Vàng miếng được Ngân hàng Nhà nước cấp phép, đồng thời là điểm đến đáng tin cậy của đông đảo khách hàng, đối tác trong và ngoài nước.
+                    Những lĩnh vực hoạt động chủ lực đã làm nên tên tuổi của Phú Quý gồm kinh doanh vàng miếng, kim cương; sản xuất, phân phối và kinh doanh các sản phẩm vàng tích trữ 999,9, vàng mỹ nghệ 999,9, trang sức vàng 24K, 18K; cùng các sản phẩm bạc tích trữ 999, bạc mỹ nghệ 999 và nhiều dòng sản phẩm giá trị khác.
+                </p>
+
+                <p>
+                    Tại Phú Quý, mỗi sản phẩm đến tay khách hàng không chỉ là một món hàng giá trị, mà còn là sự kết tinh của tay nghề chế tác điêu luyện, tâm huyết nghề nghiệp và niềm tự hào của đội ngũ kim hoàn giàu kinh nghiệm.
+                    Bên cạnh thế mạnh trong chế tác, Phú Quý luôn chú trọng đầu tư công nghệ hiện đại, không ngừng cải tiến quy trình sản xuất để tạo nên những sản phẩm có giá trị thẩm mỹ cao, chất lượng vượt trội và mang lại sự hài lòng, an tâm cho khách hàng.
+                </p>
+
+                <p>
+                    Trong suốt chặng đường phát triển, Phú Quý vinh dự ghi dấu bằng nhiều thành tích và danh hiệu tiêu biểu, góp phần khẳng định uy tín thương hiệu trên thị trường.
+                    Nhưng trên hết, giá trị lớn nhất mà Phú Quý luôn trân trọng chính là niềm tin của khách hàng và đối tác - nền tảng để thương hiệu không ngừng tiến xa hơn trong hành trình phát triển.
+                </p>
+
+                <p class="core-title">
+                    Ngay từ những ngày đầu khởi nghiệp, Phú Quý đã xác lập và kiên định theo đuổi
+                    <strong>5 giá trị cốt lõi</strong> làm nền tảng cho mọi hoạt động:
+                </p>
+
+                <div class="core-list">
+                    <div><b>01</b> Sản phẩm tuyệt hảo</div>
+                    <div><b>02</b> Trải nghiệm mua sắm tuyệt hảo</div>
+                    <div><b>03</b> Công nghệ là xương sống của sự phát triển</div>
+                    <div><b>04</b> Kỷ luật và sự công bằng</div>
+                    <div><b>05</b> Trách nhiệm với cộng đồng và xã hội</div>
+                </div>
+
+                <p>
+                    <br>
+                    Năm giá trị ấy không chỉ hiện diện trong chiến lược phát triển, mà còn được thể hiện trong từng sản phẩm, từng dịch vụ, từng cam kết.
+                    Đó là kim chỉ nam để Phú Quý phát triển một cách chính trực, bền vững và ngày càng xứng đáng hơn với sự tin yêu của Quý khách hàng và Đối tác.
+                </p>
+
+                <p>
+                    Với sứ mệnh “Vì ngày hạnh phúc”, Phú Quý luôn mong muốn hiện diện trong những khoảnh khắc ý nghĩa của mỗi khách hàng.
+                    Đó có thể là ngày cưới, ngày kỷ niệm, ngày thành công, ngày đoàn viên hay bất kỳ ngày đặc biệt nào trong cuộc sống - khi khách hàng tìm đến Phú Quý để lựa chọn và mang về cho mình một sản phẩm xứng đáng, lưu giữ giá trị và cảm xúc.
+                    Chúng tôi tin rằng mỗi sản phẩm không chỉ mang giá trị vật chất, mà còn là biểu tượng của niềm vui, sự trân trọng và hạnh phúc trong cuộc sống.
+                </p>
+
+                <p class="mb-3">
+                    Hướng tới tương lai, Phú Quý sẽ tiếp tục nâng cao chất lượng sản phẩm, hoàn thiện dịch vụ, đẩy mạnh đầu tư công nghệ và phát triển hệ thống một cách chuyên nghiệp, hiện đại.
+                    Với khát vọng lớn và định hướng rõ ràng, Phú Quý bền bỉ trên hành trình hiện thực hóa mục tiêu trở thành Tập đoàn Vàng bạc Đá quý tốt nhất Việt Nam.
+                </p>
+            </div>
+
+            <div class="fade"></div>
+        </div>
+    </div>
+    <div class="container-fluid main-large">
+        <section class="license-banner" aria-label="Giấy phép kinh doanh vàng miếng">
+    <span class="license-banner__mark" aria-hidden="true"></span>
+    <p class="license-banner__title">Trung tâm giao dịch vàng miếng được Ngân hàng Nhà nước cấp phép</p>
+    <p class="license-banner__sub">Theo quyết định số 17/GP - Ngân hàng Nhà nước ký ngày 08/01/2013</p>
+</section>
+
+        <div class="tks-section">
+            <h3 class="text-center">TẬP ĐOÀN VÀNG BẠC ĐÁ QUÝ PHÚ QUÝ</h3>
+
+            <p>
+                Được thành lập từ năm 2003, Phú Quý đã trải qua hơn hai thập kỷ hình thành và phát triển mạnh mẽ để trở thành một trong những thương hiệu uy tín trên thị trường vàng bạc đá quý Việt Nam.
+                Với nền tảng vững chắc, định hướng phát triển bền vững và sự tin tưởng của nhiều thế hệ khách hàng, Phú Quý từng bước khẳng định vị thế của mình bằng chất lượng sản phẩm, uy tín thương hiệu và tinh thần không ngừng đổi mới.
+            </p>
+
+            <p>
+                Phú Quý tự hào là Trung tâm giao dịch Vàng miếng được Ngân hàng Nhà nước cấp phép, đồng thời là điểm đến đáng tin cậy của đông đảo khách hàng, đối tác trong và ngoài nước.
+                Những lĩnh vực hoạt động chủ lực đã làm nên tên tuổi của Phú Quý gồm kinh doanh vàng miếng, kim cương; sản xuất, phân phối và kinh doanh các sản phẩm vàng tích trữ 999,9, vàng mỹ nghệ 999,9, trang sức vàng 24K, 18K; cùng các sản phẩm bạc tích trữ 999, bạc mỹ nghệ 999 và nhiều dòng sản phẩm giá trị khác.
+            </p>
+
+            <p>
+                Tại Phú Quý, mỗi sản phẩm đến tay khách hàng không chỉ là một món hàng giá trị, mà còn là sự kết tinh của tay nghề chế tác điêu luyện, tâm huyết nghề nghiệp và niềm tự hào của đội ngũ kim hoàn giàu kinh nghiệm.
+                Bên cạnh thế mạnh trong chế tác, Phú Quý luôn chú trọng đầu tư công nghệ hiện đại, không ngừng cải tiến quy trình sản xuất để tạo nên những sản phẩm có giá trị thẩm mỹ cao, chất lượng vượt trội và mang lại sự hài lòng, an tâm cho khách hàng.
+            </p>
+
+            <p>
+                Trong suốt chặng đường phát triển, Phú Quý vinh dự ghi dấu bằng nhiều thành tích và danh hiệu tiêu biểu, góp phần khẳng định uy tín thương hiệu trên thị trường.
+                Nhưng trên hết, giá trị lớn nhất mà Phú Quý luôn trân trọng chính là niềm tin của khách hàng và đối tác - nền tảng để thương hiệu không ngừng tiến xa hơn trong hành trình phát triển.
+            </p>
+
+            <p class="core-title">
+                Ngay từ những ngày đầu khởi nghiệp, Phú Quý đã xác lập và kiên định theo đuổi
+                <strong>5 giá trị cốt lõi</strong> làm nền tảng cho mọi hoạt động:
+            </p>
+
+            <div class="core-desktop">
+                <div class="item"><b>01</b><span>Sản phẩm tuyệt hảo</span></div>
+                <div class="item"><b>02</b><span>Trải nghiệm mua sắm tuyệt hảo</span></div>
+                <div class="item"><b>03</b><span>Công nghệ là xương sống của sự phát triển</span></div>
+                <div class="item"><b>04</b><span>Kỷ luật và sự công bằng</span></div>
+                <div class="item"><b>05</b><span>Trách nhiệm với cộng đồng và xã hội</span></div>
+            </div>
+
+            <p>
+                Năm giá trị ấy không chỉ hiện diện trong chiến lược phát triển, mà còn được thể hiện trong từng sản phẩm, từng dịch vụ, từng cam kết.
+                Đó là kim chỉ nam để Phú Quý phát triển một cách chính trực, bền vững và ngày càng xứng đáng hơn với sự tin yêu của Quý khách hàng và Đối tác.
+            </p>
+
+            <p>
+                Với sứ mệnh “Vì ngày hạnh phúc”, Phú Quý luôn mong muốn hiện diện trong những khoảnh khắc ý nghĩa của mỗi khách hàng.
+                Đó có thể là ngày cưới, ngày kỷ niệm, ngày thành công, ngày đoàn viên hay bất kỳ ngày đặc biệt nào trong cuộc sống - khi khách hàng tìm đến Phú Quý để lựa chọn và mang về cho mình một sản phẩm xứng đáng, lưu giữ giá trị và cảm xúc.
+                Chúng tôi tin rằng mỗi sản phẩm không chỉ mang giá trị vật chất, mà còn là biểu tượng của niềm vui, sự trân trọng và hạnh phúc trong cuộc sống.
+            </p>
+
+            <p class="mb-3">
+                Hướng tới tương lai, Phú Quý sẽ tiếp tục nâng cao chất lượng sản phẩm, hoàn thiện dịch vụ, đẩy mạnh đầu tư công nghệ và phát triển hệ thống một cách chuyên nghiệp, hiện đại.
+                Với khát vọng lớn và định hướng rõ ràng, Phú Quý bền bỉ trên hành trình hiện thực hóa mục tiêu trở thành Tập đoàn Vàng bạc Đá quý tốt nhất Việt Nam.
+            </p>
+        </div>
+        <div class="connect-section">
+            <p class="text-center"><b>Kết nối với chúng tôi:</b></p>
+            <div class="d-flex justify-content-center align-content-center">
+                <a class="connect-link me-4" href="https://www.facebook.com/phuquygroup2003" target="_blank" rel="noopener noreferrer">
+                    <img src="/publics/images/5365678_fb_facebook_facebook logo_icon.png"
+                         class="me-1" alt="" />
+                    <span class="text-decoration-underline">Phú Quý Jewelry</span>
+                </a>
+                <a class="connect-link me-4" href="https://www.facebook.com/profile.php?id=61555539582901" target="_blank" rel="noopener noreferrer">
+                    <img src="/publics/images/5365678_fb_facebook_facebook logo_icon.png"
+                         class="me-1" alt="" />
+                    <span class="text-decoration-underline">Tập đoàn Vàng bạc Phú Quý</span>
+                </a>
+                <a class="connect-link me-4" href="https://zalo.me/vangphuquy" target="_blank" rel="noopener noreferrer">
+                    <img src="/publics/images/7044033_zalo_icon.png" class="me-1" alt="" />
+                    <span class="text-decoration-underline">Zalo official</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="footer text-center">
+        <img src="/publics/images/logo-phuquy-color.png" alt="Phú Quý" />
+        <p class="company-name mt-2">Công ty Cổ phần Đầu tư Vàng Phú Quý</p>
+        <p class="hotline">
+            HOTLINE: <a href="tel:1800599995"><b>1800 599 995</b></a>
+        </p>
+        <p>MST : 0102617088</p>
+        <p>
+            Trụ sở chính: Số 30 Trần Nhân Tông, Phường Hai Bà Trưng,
+            Thành phố Hà Nội, Việt Nam.
+        </p>
+    </div>
+    <div class="footer-l container-fluid">
+        <div class="row">
+            <div class="col-6 footer-left">
+                <img class="mb-2" src="/publics/images/logo-phuquy-color.png" alt="Phú Quý" />
+                <p class="company-name mb-2">Công ty Cổ phần Đầu tư Vàng Phú Quý</p>
+                <p>MST : 0102617088</p>
+                <p>
+                    Trụ sở chính: Số 30 Trần Nhân Tông, Phường Hai Bà
+                    Trưng, Thành phố Hà Nội, Việt Nam.
+                </p>
+            </div>
+            <div class="col-6 footer-right">
+                <p class="hotline">
+                    HOTLINE:
+                    <a class="m-0" href="tel:1800599995"><b>1800 599 995</b></a>
+                </p>
+                    <div class="d-flex mb-3">
+                        <div>
+                            <p>Số 30 Trần Nhân Tông, Phường Hai Bà Trưng, TP Hà Nội, Việt Nam</p>
+                            <p class="">
+                                Liên hệ giao dịch vàng:
+                                <b>
+                                    <a href="tel:">0904891213</a>
+                                </b>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex">
+                        <div class="">
+                            <p>329 Đường Cầu Giấy, Phường Cầu Giấy, TP Hà Nội, Việt Nam</p>
+                            <p>
+                                Liên hệ giao dịch vàng:
+                                <b><a href="tel:">0949693030</a></b>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex" style="padding-top:10px;">
+                        <div class="">
+                            <p>Số 51-53 Đường Quang Trung, Phường Hà Đông, TP Hà Nội, Việt Nam</p>
+                            <p>
+                                Liên hệ giao dịch vàng:
+                                <b><a href="tel:">0912883030</a></b>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex" style="padding-top:10px;">
+                        <div class="">
+                            <p>193B Nam Kỳ Khởi Nghĩa, Phường Xuân Hòa, TP.Hồ Chí Minh, Việt Nam</p>
+                            <p>
+                                Liên hệ giao dịch vàng:
+                                <b><a href="tel:">0984683030</a></b>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex" style="padding-top:10px;">
+                        <div class="">
+                            <p>Số 167 Trần Não, Khu phố 10, P.An Khánh, TP HCM</p>
+                            <p>
+                                Liên hệ giao dịch vàng:
+                                <b><a href="tel:">0964693030</a></b>
+                            </p>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    </div>
+    <script src="/Content/gold_price/library/jquery.min.js?v=eqaw4I9IoPldjffqieTL_h7z0ejA9zc_fyXt-05KMl4"></script>
+    <script src="/Content/gold_price/library/bootstrap.min.js?v=2wso72NDVLa_sTwo9wSgAXGBuZGJf9MTAGswwSw-zSk"></script>
+    <script src="/Content/gold_price/library/fontawesome.js?v=LPHWE_ULYzBiN1vZMylHO51uO5nmpEndm8aO2NdqMlo"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.15.3/dist/sweetalert2.all.min.js"
+            integrity="sha384-suouLxDilirW8sIkzGbgJv1t4BtngOCa41VkldFDaa2RVP8Myg69pVwLzGkYXuYy" crossorigin="anonymous"></script>
+    <script src="/Content/gold_price/app.js?v=8RR_Gl1F815j9IqSquNSg3IsuHMtrvF1QznixPN-YVI" defer></script>
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LZL9NJ1Z6Z"></script>
+    <script src="/Content/gold_price/analytics.js?v=26XunbAKceowDme4Xy04kkXfpW0SAvtc3FFuuJ68kFI"></script>
+
+    
+    <script src="/Content/gold_price/home.js?v=4tO3VYZC2gKtbBEw3dP4Q8N7AytpgMnixJuiPIHVZ5Y"></script>
+
+</body>
+</html>

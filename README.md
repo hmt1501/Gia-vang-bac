@@ -8,14 +8,13 @@ Tool cá nhân lấy giá vàng/bạc từ các doanh nghiệp trong nước và
 | --------------------------------------------- | ------------ | ---------------------------------- | ---------------------------------------- |
 | PNJ                                           | vàng        | JSON                               | ✅                                       |
 | Phú Quý                                     | vàng + bạc | HTML                               | ✅                                       |
-| Ancarat                                       | bạc         | HTML                               | ✅                                       |
+| Ancarat                                       | bạc         | HTML                               | ❌ trang đổi giao diện 12/2026, adapter cần viết lại |
 | DOJI                                          | vàng + bạc | Playwright đọc trang đã render | ✅                                       |
 | Thế giới XAU/XAG + tỷ giá USD Vietcombank | tham chiếu  | JSON + XML                         | ✅                                       |
-| SJC                                           | vàng        | —                                 | ❌ Cloudflare chặn IP của GitHub (403) |
-| Bảo Tín Minh Châu                          | vàng + bạc | —                                 | ❌ chặn IP nước ngoài (timeout)      |
+| SJC, Bảo Tín Minh Châu, Bảo Tín Mạnh Hải, Mi Hồng, Ngọc Thẩm | vàng | HTML qua **giavang.org** (bên thứ ba) | ✅ (web chính hãng chặn IP của GitHub) |
 | SBJ                                           | bạc         | —                                 | ❌ giá đăng dạng ảnh                |
 
-Giá vàng miếng SJC vẫn có qua PNJ, DOJI và Phú Quý. Chi tiết URL, đơn vị và mẫu response của từng nguồn: [SOURCES.md](SOURCES.md).
+Giá vàng miếng SJC lấy qua giavang.org (ưu tiên trong bảng `daily`), đối chiếu với PNJ, DOJI, Phú Quý. Chi tiết URL, đơn vị và mẫu response của từng nguồn: [SOURCES.md](SOURCES.md).
 
 ## Dữ liệu (các bảng trong Supabase)
 

@@ -25,6 +25,7 @@ HTTP_PROBES = [
     ("WORLD_XAU", "https://api.gold-api.com/price/XAU", r'"price"\s*:\s*\d{3,}'),
     ("WORLD_XAG", "https://api.gold-api.com/price/XAG", r'"price"\s*:\s*\d+'),
     ("VCB_USD", "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx", r'CurrencyCode="USD"[^>]*Sell="\d'),
+    ("GIAVANG_ORG_SJC", "https://giavang.org/trong-nuoc/sjc/", r"x1000đ/lượng[\s\S]*?1\d{2}\.\d{3}"),
     ("USD_FALLBACK", "https://open.er-api.com/v6/latest/USD", r'"VND"\s*:\s*\d{5}'),
 ]
 DOJI_URL = "https://banggia.doji.vn/gold-price"

@@ -81,14 +81,15 @@ def test_failures_alert_once_after_three_and_reset_on_success():
 
 
 def test_daily_row_uses_source_priority_and_gaps():
-    latest = [
+    at = {"fetched_at": "2026-11-30 17:00:00"}
+    latest = [dict(r, **at) for r in [
         {"source": "PNJ", "product_code": "SJC_BAR", "sell_price": 135_700_000},
         {"source": "DOJI", "product_code": "SJC_BAR", "sell_price": 135_600_000},
         {"source": "PNJ", "product_code": "RING_9999", "sell_price": 133_700_000},
         {"source": "PHUQUY", "product_code": "SILVER_BAR_999", "sell_price": 1_590_000},
         {"source": "WORLD", "product_code": "XAU_VND", "sell_price": 115_000_000},
         {"source": "WORLD", "product_code": "XAG_VND", "sell_price": 1_385_000},
-    ]
+    ]]
     row = pipeline.daily_row(latest, "2026-11-30")
     assert row["sjc_bar"] == 135_600_000  # DOJI đứng trước PNJ
     assert row["ring_9999"] == 133_700_000  # DOJI không có → PNJ
@@ -100,7 +101,16 @@ def test_daily_row_blank_when_missing():
     assert row["sjc_bar"] is None and row["gap_gold"] is None
 
 
-def test_daily_row_prefers_phuquy_for_continuity_with_backfill():
-    latest = [{"source": "DOJI", "product_code": "SJC_BAR", "sell_price": 135_600_000},
-              {"source": "PHUQUY", "product_code": "SJC_BAR", "sell_price": 135_700_000}]
+def test_daily_row_prefers_sjc_then_phuquy():
+    at = "2026-12-01 10:00:00"
+    latest = [{"source": "DOJI", "product_code": "SJC_BAR", "sell_price": 135_600_000, "fetched_at": at},
+              {"source": "PHUQUY", "product_code": "SJC_BAR", "sell_price": 135_700_000, "fetched_at": at}]
     assert pipeline.daily_row(latest, "2026-12-01")["sjc_bar"] == 135_700_000
+    latest.append({"source": "SJC", "product_code": "SJC_BAR", "sell_price": 135_800_000, "fetched_at": at})
+    assert pipeline.daily_row(latest, "2026-12-01")["sjc_bar"] == 135_800_000
+
+
+def test_daily_row_skips_stale_source():
+    latest = [{"source": "SJC", "product_code": "SJC_BAR", "sell_price": 130_000_000, "fetched_at": "2026-11-28 17:00:00"},
+              {"source": "PHUQUY", "product_code": "SJC_BAR", "sell_price": 135_700_000, "fetched_at": "2026-12-01 10:00:00"}]
+    assert pipeline.daily_row(latest, "2026-12-01")["sjc_bar"] == 135_700_000  # SJC lỗi từ 28/11 → không dùng giá cũ

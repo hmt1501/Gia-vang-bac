@@ -6,8 +6,8 @@ from .core import FIELDS
 
 # Cột daily ← product_code, lấy từ nguồn đầu tiên có dữ liệu trong danh sách
 DAILY_SERIES = {
-    # Phú Quý đứng đầu: cũng là nguồn của dữ liệu lịch sử (backfill) → đường biểu đồ liền mạch
-    "sjc_bar": ("SJC_BAR", ["PHUQUY", "DOJI", "PNJ"]),
+    # SJC chính hãng trước; Phú Quý kế tiếp (cũng là nguồn dữ liệu lịch sử của backfill)
+    "sjc_bar": ("SJC_BAR", ["SJC", "PHUQUY", "DOJI", "PNJ"]),
     "ring_9999": ("RING_9999", ["PHUQUY", "DOJI", "PNJ"]),
     "silver_999": ("SILVER_BAR_999", ["PHUQUY", "DOJI", "ANCARAT"]),
     "xau_vnd": ("XAU_VND", ["WORLD"]),
@@ -114,7 +114,9 @@ def update_failures(state, results):
 
 
 def daily_row(latest_rows, today):
-    by = {(r["source"], r.get("product_code")): num(r.get("sell_price")) for r in latest_rows}
+    # Chỉ dòng lấy được hôm nay: nguồn đang lỗi không giữ giá cũ, nhường nguồn kế tiếp
+    by = {(r["source"], r.get("product_code")): num(r.get("sell_price"))
+          for r in latest_rows if str(r.get("fetched_at", ""))[:10] == today}
     row = {"date": today}
     for col, (code, sources) in DAILY_SERIES.items():
         row[col] = next((by[(s, code)] for s in sources if by.get((s, code)) is not None), None)
