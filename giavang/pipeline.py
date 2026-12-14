@@ -9,7 +9,7 @@ DAILY_SERIES = {
     # SJC chính hãng trước; Phú Quý kế tiếp (cũng là nguồn dữ liệu lịch sử của backfill)
     "sjc_bar": ("SJC_BAR", ["SJC", "PHUQUY", "DOJI", "PNJ"]),
     "ring_9999": ("RING_9999", ["PHUQUY", "DOJI", "PNJ"]),
-    "silver_999": ("SILVER_BAR_999", ["PHUQUY", "DOJI", "ANCARAT"]),
+    "silver_999": ("SILVER_BAR_999", ["PHUQUY", "DOJI"]),
     "xau_vnd": ("XAU_VND", ["WORLD"]),
     "xag_vnd": ("XAG_VND", ["WORLD"]),
 }

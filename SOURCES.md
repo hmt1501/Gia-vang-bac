@@ -15,7 +15,6 @@ Mẫu response đầy đủ nằm trong [fixtures/](fixtures/). Quy đổi: 1 l�
 | Bảo Tín Minh Châu | vàng + bạc | `https://btmc.vn/` | HTML | ✅ | ❌ ConnectTimeout (chặn IP nước ngoài) |
 | Phú Quý | vàng | `https://phuquygroup.vn/` | HTML | ✅ | ✅ |
 | Phú Quý | bạc | `https://giabac.phuquygroup.vn/PhuQuyPrice/SilverPricePartial` | HTML partial | ✅ | ✅ |
-| Ancarat | bạc | `https://giabac.ancarat.com/` | HTML | ✅ | ✅ |
 | Thế giới XAU/XAG | — | `https://api.gold-api.com/price/XAU`, `.../XAG` | JSON | ✅ | ✅ |
 | USD/VND | — | `https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx` | XML | ✅ | ✅ |
 | DOJI | vàng + bạc | `https://banggia.doji.vn/gold-price` | SPA → **Playwright** đọc DOM | ✅ | ✅ (13,5 s) |
@@ -76,15 +75,6 @@ Header: không cần cookie/token. Mọi request HTTP dùng User-Agent tự gi�
 <tr><td>B&#x1EA0;C TH&#x1ECE;I PH&#xDA; QU&#xDD; 999 1KILO</td><td>VN&#x110;/KG</td><td>41,119,897</td><td>42,399,894</td></tr>
 ```
 
-## Ancarat
-- **URL:** `GET https://giabac.ancarat.com/` — HTML render sẵn (giờ cập nhật trên trang do JS điền, HTML gốc là `--:--`, nên không có price_updated_at).
-- **Thứ tự cột:** **BÁN RA trước, MUA VÀO sau.**
-- **Đơn vị:** VND cho **cả sản phẩm**; khối lượng trong tên ("1 lượng", "5 lượng", "1 Kilo", "1000 gram", "5 chỉ", "1 oz", "(gram)").
-- Bỏ qua: dòng set/combo có vàng hoặc hộp đựng, dòng không có khối lượng (vd "Ngân Bảo Tích Tài .999 Silver"), dòng giá 0.
-- ~80 sản phẩm, chủ yếu bạc tích trữ/mỹ nghệ.
-```html
-<tr><td>Ngân Long Quảng Tiến 999 - 1 lượng</td><td>1,565,000</td><td>1,517,000</td></tr>
-```
 
 ## Giá thế giới
 - **URL:** `GET https://api.gold-api.com/price/XAU` và `/XAG` — miễn phí, không cần key.
@@ -120,8 +110,9 @@ Header: không cần cookie/token. Mọi request HTTP dùng User-Agent tự gi�
 ```
 (Fixture: `fixtures/doji.html` = HTML sau khi render.)
 
-## giavang.org (bên thứ ba) — SJC, BTMC, BTMH, Mi Hồng, Ngọc Thẩm
-- **URL:** `GET https://giavang.org/trong-nuoc/{sjc|bao-tin-minh-chau|bao-tin-manh-hai|mi-hong|ngoc-tham}/` — HTML render sẵn, UA tự giới thiệu trả 200 (14/12/2026, IP VN).
+## giavang.org (bên thứ ba) — SJC, BTMC, BTMH
+- Đã gỡ (12/2026, theo yêu cầu): Ancarat, Mi Hồng, Ngọc Thẩm.
+- **URL:** `GET https://giavang.org/trong-nuoc/{sjc|bao-tin-minh-chau|bao-tin-manh-hai}/` — HTML render sẵn, UA tự giới thiệu trả 200 (14/12/2026, IP VN).
 - **Đơn vị:** "x1000đ/lượng", dấu `.` là phân cách nghìn (132.000 → 132.000.000). Ngoại lệ: vài dòng ghi giá/chỉ (đồng xu 0.1, Tiểu Kim Cát 0,3 chỉ ≈ 13.200) → adapter nhân 10 khi < 20.000. Giá bạc lệch đơn vị (×10) → bỏ.
 - **Bảng:** `Khu vực | Loại vàng | Mua | Bán` (SJC, 12 khu vực, rowspan), `Thương phẩm | Loại vàng | Mua | Bán` (BTMC), hoặc 3 cột. product_raw = `Loại | Khu vực/Thương phẩm`.
 - **Thời điểm:** "Cập nhật lúc 10:25:02 14/12/2026".

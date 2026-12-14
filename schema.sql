@@ -97,8 +97,6 @@ insert into mapping (source, product_raw, product_code) values
   ('DOJI', 'NHẪN TRÒN 9999 HƯNG THỊNH VƯỢNG', 'RING_9999'),
   ('DOJI', 'NỮ TRANG 9999', 'JEWELRY_9999'),
   ('DOJI', 'BẠC DOJI 99.9 - 1 LƯỢNG', 'SILVER_BAR_999'),
-  ('ANCARAT', 'NHÓM BẠC TÍCH TRỮ ĐANG PHÁT HÀNH | Ngân Long Quảng Tiến 999 - 1 lượng', 'SILVER_BAR_999'),
-  ('ANCARAT', 'NHÓM BẠC TÍCH TRỮ ĐANG PHÁT HÀNH | Ngân Long Quảng Tiến 999 - 1 Kilo', 'SILVER_BAR_999_KG'),
   ('WORLD', 'XAU spot × VCB USD sell', 'XAU_VND'),
   ('WORLD', 'XAG spot × VCB USD sell', 'XAG_VND'),
   ('PHUQUY', 'Bạc thỏi Phú Quý 999 (1Kilo, 10 lượng, 5 lượng, 1 lượng)', 'SILVER_BAR_999'),
@@ -113,8 +111,5 @@ insert into mapping (source, product_raw, product_code) values
   ('BTMC', 'Trang sức bằng Vàng Rồng Thăng Long 999.9 (24k) | Vàng BTMC', 'JEWELRY_9999'),
   ('BTMH', 'Vàng miếng SJC (Cty CP BTMH)', 'SJC_BAR'),
   ('BTMH', 'Nhẫn tròn 999.9 BTMH', 'RING_9999'),
-  ('BTMH', 'Vàng trang sức 24K (999.9)', 'JEWELRY_9999'),
-  ('MIHONG', 'Vàng miếng SJC', 'SJC_BAR'),
-  ('NGOCTHAM', 'Vàng miếng SJC', 'SJC_BAR'),
-  ('NGOCTHAM', 'Nhẫn 999.9', 'RING_9999')
+  ('BTMH', 'Vàng trang sức 24K (999.9)', 'JEWELRY_9999')
 on conflict do nothing;

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from giavang.adapters import ancarat, doji, giavangorg, phuquy, pnj, world
+from giavang.adapters import doji, giavangorg, phuquy, pnj, world
 from giavang.core import FIELDS
 
 FIX = Path(__file__).parent.parent / "fixtures"
@@ -52,19 +52,6 @@ def test_phuquy():
     # dòng bạc trên trang vàng (VNĐ/chỉ) bị bỏ qua
     assert not any("Bạc thỏi Phú Quý 999 (1Kilo" in n for n in m)
     assert sum(r["metal"] == "silver" for r in recs) == 5
-
-
-def test_ancarat():
-    recs = ancarat.parse(read("ancarat.html"))
-    check_schema(recs, "ANCARAT")
-    m = by_name(recs)
-    one = m["NHÓM BẠC TÍCH TRỮ ĐANG PHÁT HÀNH | Ngân Long Quảng Tiến 999 - 1 lượng"]
-    assert (one["buy_price"], one["sell_price"]) == (1_517_000, 1_565_000)  # BÁN RA đứng trước MUA VÀO
-    five = m["NHÓM BẠC TÍCH TRỮ ĐANG PHÁT HÀNH | Ngân Long Quảng Tiến 999 - 5 lượng"]
-    assert five["sell_price"] == 7_825_000 / 5
-    assert not any("Ngân Bảo Tích Tài" in n for n in m)  # không có khối lượng
-    assert not any("Set" in n or "combo" in n.lower() for n in m)
-    assert len(m) == len(recs)  # tên đã kèm nhóm nên không trùng
 
 
 def test_doji():

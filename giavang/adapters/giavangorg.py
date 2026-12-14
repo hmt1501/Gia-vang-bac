@@ -12,8 +12,7 @@ from ..units import parse_vn_number
 
 URL = "https://giavang.org/trong-nuoc/{}/"
 UNIT = "x1000đ/lượng"
-BRANDS = {"SJC": "sjc", "BTMC": "bao-tin-minh-chau", "BTMH": "bao-tin-manh-hai",
-          "MIHONG": "mi-hong", "NGOCTHAM": "ngoc-tham"}
+BRANDS = {"SJC": "sjc", "BTMC": "bao-tin-minh-chau", "BTMH": "bao-tin-manh-hai"}
 
 
 def _price(cell):

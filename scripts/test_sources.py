@@ -21,7 +21,6 @@ HTTP_PROBES = [
     ("PHUQUY_GOLD", "https://phuquygroup.vn/", r'buy-price">\s*1\d,\d{3},\d{3}'),
     ("PHUQUY_SILVER", "https://giabac.phuquygroup.vn/PhuQuyPrice/SilverPricePartial", r"<td[^>]*>\s*\d,\d{3},\d{3}\s*</td>"),
     ("PHUQUY_SILVER_TIME", "https://giabac.phuquygroup.vn/PhuQuyPrice/GetDateTimeUpdate", r'"lastDate"'),
-    ("ANCARAT", "https://giabac.ancarat.com/", r"<td[^>]*>\s*1,\d{3},\d{3}\s*</td>"),
     ("WORLD_XAU", "https://api.gold-api.com/price/XAU", r'"price"\s*:\s*\d{3,}'),
     ("WORLD_XAG", "https://api.gold-api.com/price/XAG", r'"price"\s*:\s*\d+'),
     ("VCB_USD", "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx", r'CurrencyCode="USD"[^>]*Sell="\d'),
